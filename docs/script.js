@@ -10,10 +10,10 @@ const projects = [
     {
         category: "AI APPLICATION",
 
-        title: "Gemini Function-Calling Agent",
+        title: "Upcode — AI Assistant",
 
         description:
-            "A Python-based AI agent powered by Google's Gemini API. It interprets user requests and uses function calling to select and execute predefined Python functions. A FastAPI backend connects the agent's functionality to its web interface.",
+            "A hobbyist-built AI assistant powered by Google's Gemini API. Upcode uses function calling to select and execute predefined Python utilities, with a Python/FastAPI backend and a responsive, installable web interface.",
 
         technologies: [
             "Python",
@@ -23,7 +23,7 @@ const projects = [
             "Git & GitHub"
         ],
 
-        status: "Frontend deployed",
+        status: "Live demo",
 
         statusType: "complete",
 
@@ -33,13 +33,13 @@ const projects = [
                 url: "https://github.com/ckkoranteng16-spec/first-agent"
             },
             {
-                label: "Frontend Preview ↗",
+                label: "Try Upcode ↗",
                 url: "https://ckkoranteng16-spec.github.io/first-agent/"
             }
         ],
 
         notes: [
-            "The frontend is hosted on GitHub Pages. Backend deployment is pending."
+            "The frontend is hosted on GitHub Pages and communicates with the deployed FastAPI backend."
         ]
     },
 
