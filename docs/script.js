@@ -13,7 +13,7 @@ const projects = [
         title: "Upcode — AI Assistant",
 
         description:
-            "A hobbyist-built AI assistant powered by Google's Gemini API. Upcode uses function calling to select and execute predefined Python utilities, with a Python/FastAPI backend and a responsive, installable web interface.",
+            "A hobbyist-built AI assistant powered by Google's Gemini API. Upcode uses function calling to select predefined Python utilities, with a FastAPI backend, responsive installable PWA, per-session chat context, API rate limiting and automated backend tests.",
 
         technologies: [
             "Python",
@@ -23,9 +23,9 @@ const projects = [
             "Git & GitHub"
         ],
 
-        status: "Preview branch",
+        status: "Live",
 
-        statusType: "progress",
+        statusType: "complete",
 
         links: [
             {
@@ -33,13 +33,19 @@ const projects = [
                 url: "https://github.com/ckkoranteng16-spec/first-agent"
             },
             {
-                label: "View Upcode Branch ↗",
+                label: "Try Upcode ↗",
+                url: "https://ckkoranteng16-spec.github.io/first-agent/"
+            },
+            {
+                label: "View Mobile PWA Branch ↗",
                 url: "https://github.com/ckkoranteng16-spec/first-agent/tree/mobile-pwa"
             }
         ],
 
         notes: [
-            "The Upcode rebrand, responsive frontend and PWA work are being prepared on the mobile-pwa branch. Public deployment will follow review and approval."
+            "Includes per-IP API rate limiting, request validation, isolated in-memory chat sessions and safer error handling.",
+            "Backend regression suite covers API validation, rate limiting, security headers and utility behavior; Gemini calls are mocked in tests.",
+            "Security and reliability hardening was completed with AI assistance under the project owner's direction. This is a hobbyist project, not a professionally certified security audit."
         ]
     },
 
