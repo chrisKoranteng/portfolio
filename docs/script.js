@@ -13,7 +13,7 @@ const projects = [
         title: "Upcode — AI Assistant",
 
         description:
-            "A hobbyist-built AI assistant powered by Google's Gemini API. Upcode uses function calling to select predefined Python utilities, with a FastAPI backend, responsive installable PWA, per-session chat context, API rate limiting and automated backend tests.",
+            "A hobbyist-built AI assistant powered by Google's Gemini API. Upcode uses function calling with a fixed set of Python utilities, a FastAPI backend, responsive installable PWA, isolated in-memory chat sessions, API rate limiting and automated backend tests.",
 
         technologies: [
             "Python",
@@ -43,9 +43,10 @@ const projects = [
         ],
 
         notes: [
-            "Includes per-IP API rate limiting, request validation, isolated in-memory chat sessions and safer error handling.",
-            "Backend regression suite covers API validation, rate limiting, security headers and utility behavior; Gemini calls are mocked in tests.",
-            "Security and reliability hardening was completed with AI assistance under the project owner's direction. This is a hobbyist project, not a professionally certified security audit."
+            "The Gemini API credential is read by the backend from its deployment environment; it is not embedded in the public frontend.",
+            "Includes per-IP rate limiting, strict request validation, browser security headers, sanitized Markdown rendering, isolated in-memory chat sessions and generic client-facing errors.",
+            "Backend regression tests cover API validation, rate limiting, error handling, session eviction and utility behavior; Gemini calls are mocked in tests.",
+            "Security and reliability hardening was completed with AI assistance under the project owner's direction. The API remains a public demo without user authentication; do not submit sensitive information. This is not a professional security audit."
         ]
     },
 
