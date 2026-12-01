@@ -23,9 +23,9 @@ const projects = [
             "Git & GitHub"
         ],
 
-        status: "Live demo",
+        status: "Preview branch",
 
-        statusType: "complete",
+        statusType: "progress",
 
         links: [
             {
@@ -33,13 +33,13 @@ const projects = [
                 url: "https://github.com/ckkoranteng16-spec/first-agent"
             },
             {
-                label: "Try Upcode ↗",
-                url: "https://ckkoranteng16-spec.github.io/first-agent/"
+                label: "View Upcode Branch ↗",
+                url: "https://github.com/ckkoranteng16-spec/first-agent/tree/mobile-pwa"
             }
         ],
 
         notes: [
-            "The frontend is hosted on GitHub Pages and communicates with the deployed FastAPI backend."
+            "The Upcode rebrand, responsive frontend and PWA work are being prepared on the mobile-pwa branch. Public deployment will follow review and approval."
         ]
     },
 
