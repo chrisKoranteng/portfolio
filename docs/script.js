@@ -236,7 +236,7 @@ if (!reduceMotion && finePointer) {
     off.textBaseline = "middle";
     off.font = "800 " + fontSize + "px Inter, Segoe UI, sans-serif";
     off.fillText("Chris Bram", 2, height * 0.31);
-    off.fillText("Koranteng.", 2, height * 0.76);
+    off.fillText("Koranteng", 2, height * 0.76);
     const pixels = off.getImageData(0, 0, offscreen.width, offscreen.height).data;
     const points = [];
     const step = width < 420 ? 2.7 : 3.2;
@@ -249,11 +249,30 @@ if (!reduceMotion && finePointer) {
   }
 
   const nameCanvas = document.getElementById("neural-name");
-  if (nameCanvas) {
+  const heroName = nameCanvas ? nameCanvas.closest(".hero-name") : null;
+  if (nameCanvas && heroName) {
     let points = [];
     let particles = [];
     let lastSize = "";
+    let hasFormed = false;
+    heroName.classList.add("is-assembling");
     setupCanvas(nameCanvas, (ctx, width, height, frame, still) => {
+      if (hasFormed) return;
+      if (still) {
+        hasFormed = true;
+        heroName.classList.remove("is-assembling");
+        heroName.classList.add("is-formed");
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+      if (frame >= 195) {
+        hasFormed = true;
+        heroName.classList.remove("is-assembling");
+        heroName.classList.add("is-formed");
+        ctx.clearRect(0, 0, width, height);
+        return;
+      }
+
       const size = Math.round(width) + "x" + Math.round(height);
       if (size !== lastSize) {
         lastSize = size;
@@ -262,11 +281,11 @@ if (!reduceMotion && finePointer) {
         particles = [];
         for (let i = 0; i < count; i++) {
           const target = points[Math.floor(i * points.length / count)];
-          particles.push({x: Math.random()*width, y: Math.random()*height, tx:target.x, ty:target.y, phase:Math.random()*Math.PI*2});
+          particles.push({x:Math.random()*width,y:Math.random()*height,tx:target.x,ty:target.y,phase:Math.random()*Math.PI*2});
         }
       }
       ctx.clearRect(0,0,width,height);
-      const progress = still ? 1 : Math.min(1, Math.max(0, (frame-15)/155));
+      const progress = Math.min(1, Math.max(0, (frame-15)/155));
       const ease = progress*progress*(3-2*progress);
       for (const p of particles) {
         const scatter = (1-ease)*25;
@@ -288,7 +307,7 @@ if (!reduceMotion && finePointer) {
         }
       }
       particles.forEach((p,i)=>{
-        const pulse=still?0:Math.sin(frame*.055+p.phase)*.32;
+        const pulse=Math.sin(frame*.055+p.phase)*.32;
         ctx.beginPath();ctx.arc(p.x,p.y,1.05+ease*.45+pulse,0,Math.PI*2);
         ctx.fillStyle=i%9===0?"rgba(139,92,246,.98)":"rgba(0,229,255,.96)";ctx.fill();
       });
@@ -326,11 +345,6 @@ if (!reduceMotion && finePointer) {
       }
       ctx.clearRect(0,0,width,height);
       const scale=Math.min(width,height)/390;
-
-      ctx.save();
-      ctx.shadowColor="rgba(0,229,255,.42)";ctx.shadowBlur=20*scale;
-      ctx.strokeStyle="rgba(0,229,255,.68)";ctx.lineWidth=1.5*scale;ctx.stroke(outline);
-      ctx.restore();
 
       ctx.save();
       ctx.beginPath();
