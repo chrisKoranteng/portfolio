@@ -10,7 +10,7 @@ const projects = [
       { label: "Explore the live app ↗", url: "https://ckkoranteng16-spec.github.io/first-agent/" },
       { label: "View source code ↗", url: "https://github.com/ckkoranteng16-spec/first-agent" }
     ],
-    glow: "rgba(139,92,246,.16)"
+    glow: "rgba(255,212,121,.18)"
   },
   {
     index: "02",
@@ -22,7 +22,7 @@ const projects = [
     links: [
       { label: "View project repository ↗", url: "https://github.com/ckkoranteng16-spec/Telco-Churn-Project" }
     ],
-    glow: "rgba(0,229,255,.14)"
+    glow: "rgba(245,185,66,.16)"
   }
 ];
 
@@ -264,7 +264,7 @@ if (!reduceMotion && finePointer) {
       ctx.moveTo(cx-rx*.72,cy+ry*.12);ctx.bezierCurveTo(cx-rx*.42,cy+ry*.02,cx-rx*.25,cy+ry*.30,cx-rx*.50,cy+ry*.48);
       ctx.moveTo(cx+rx*.48,cy-ry*.50);ctx.bezierCurveTo(cx+rx*.20,cy-ry*.62,cx+rx*.18,cy-ry*.30,cx+rx*.42,cy-ry*.12);
       ctx.moveTo(cx+rx*.72,cy+ry*.12);ctx.bezierCurveTo(cx+rx*.42,cy+ry*.02,cx+rx*.25,cy+ry*.30,cx+rx*.50,cy+ry*.48);
-      ctx.strokeStyle="rgba(139,92,246,.58)";ctx.lineWidth=1.1*scale;ctx.stroke();
+      ctx.strokeStyle="rgba(255,212,121,.62)";ctx.lineWidth=1.1*scale;ctx.stroke();
       ctx.restore();
 
       nodes.forEach(p=>{
@@ -279,14 +279,14 @@ if (!reduceMotion && finePointer) {
           const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
           if(d<Math.min(62,64*scale)){
             ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-            ctx.strokeStyle="rgba(0,229,255,"+(0.28*(1-d/(66*scale)))+")";
+            ctx.strokeStyle="rgba(245,185,66,"+(0.28*(1-d/(66*scale)))+")";
             ctx.lineWidth=.8*scale;ctx.stroke();
           }
         }
       }
       nodes.forEach((p,i)=>{
         ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,p.radius),0,Math.PI*2);
-        ctx.fillStyle=i%8===0?"rgba(174,139,255,.98)":"rgba(0,229,255,.96)";
+        ctx.fillStyle=i%8===0?"rgba(255,212,121,.98)":"rgba(245,185,66,.96)";
         ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7*scale;ctx.fill();ctx.shadowBlur=0;
       });
     });
