@@ -329,3 +329,41 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 @media (max-width: 700px) {
   .neural-brain-stage { width: min(100%, 390px); height: 330px; }
 }
+
+
+/* The name is built from particles, then resolves into clean, permanent text. */
+.hero-name { position: relative; }
+.hero-name-text {
+  display: flex;
+  flex-direction: column;
+  line-height: .99;
+  opacity: 1;
+  transition: opacity 650ms ease;
+}
+.hero-name-text > span {
+  color: transparent;
+  background: linear-gradient(100deg, var(--cyan), #8B8BFF 70%, var(--violet));
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.neural-name-canvas {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(100%, 590px);
+  height: 100%;
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+.hero-name.is-assembling .hero-name-text { opacity: 0; }
+.hero-name.is-assembling .neural-name-canvas { opacity: 1; }
+.hero-name.is-formed .hero-name-text { opacity: 1; }
+.hero-name.is-formed .neural-name-canvas {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 650ms ease, visibility 0s linear 650ms;
+}
+
+/* The brain silhouette is made by its nodes and links, not an enclosing stroke. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-name-text, .neural-name-canvas { transition: none; }
+}
