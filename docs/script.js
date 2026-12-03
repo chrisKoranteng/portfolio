@@ -135,3 +135,40 @@ if ("IntersectionObserver" in window) {
 
   sections.forEach((section) => sectionObserver.observe(section));
 }
+
+// Reading progress indicator.
+const progressBar = document.getElementById("scroll-progress-bar");
+let progressTicking = false;
+function updateReadingProgress() {
+  if (!progressBar) return;
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+  progressBar.style.width = Math.min(100, Math.max(0, progress)) + "%";
+  progressTicking = false;
+}
+window.addEventListener("scroll", () => {
+  if (!progressTicking) {
+    window.requestAnimationFrame(updateReadingProgress);
+    progressTicking = true;
+  }
+}, { passive: true });
+updateReadingProgress();
+
+// Gentle pointer tilt on project cards; disabled for touch and reduced-motion users.
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+if (!reduceMotion && finePointer) {
+  document.querySelectorAll(".project-card").forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const bounds = card.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      const rotateY = (x - 0.5) * 4;
+      const rotateX = (0.5 - y) * 4;
+      card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    });
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+    });
+  });
+}
