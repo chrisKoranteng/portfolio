@@ -299,52 +299,72 @@ if (!reduceMotion && finePointer) {
   if (brainCanvas) {
     let nodes = [];
     let lastSize = "";
-    setupCanvas(brainCanvas, (ctx,width,height,frame,still)=>{
+    setupCanvas(brainCanvas, (ctx,width,height,frame,still) => {
       const size=Math.round(width)+"x"+Math.round(height);
+      const cx=width*.5, cy=height*.51;
+      const rx=Math.min(width*.43,height*.43), ry=Math.min(height*.43,width*.43);
+      const outline=new Path2D();
+      outline.moveTo(cx,cy-ry*.82);
+      outline.bezierCurveTo(cx+rx*.16,cy-ry*1.04,cx+rx*.54,cy-ry*.98,cx+rx*.63,cy-ry*.68);
+      outline.bezierCurveTo(cx+rx*.98,cy-ry*.60,cx+rx*1.02,cy-ry*.22,cx+rx*.88,cy+ry*.02);
+      outline.bezierCurveTo(cx+rx*1.03,cy+ry*.34,cx+rx*.80,cy+ry*.69,cx+rx*.54,cy+ry*.70);
+      outline.bezierCurveTo(cx+rx*.43,cy+ry*.98,cx+rx*.13,cy+ry*.91,cx,cy+ry*.78);
+      outline.bezierCurveTo(cx-rx*.13,cy+ry*.91,cx-rx*.43,cy+ry*.98,cx-rx*.54,cy+ry*.70);
+      outline.bezierCurveTo(cx-rx*.80,cy+ry*.69,cx-rx*1.03,cy+ry*.34,cx-rx*.88,cy+ry*.02);
+      outline.bezierCurveTo(cx-rx*1.02,cy-ry*.22,cx-rx*.98,cy-ry*.60,cx-rx*.63,cy-ry*.68);
+      outline.bezierCurveTo(cx-rx*.54,cy-ry*.98,cx-rx*.16,cy-ry*1.04,cx,cy-ry*.82);
+      outline.closePath();
+
       if(size!==lastSize){
         lastSize=size;nodes=[];
-        const cx=width*.5, cy=height*.5;
-        const rx=Math.min(width*.39,height*.39), ry=Math.min(height*.39,width*.39);
-        for(let i=0;i<155;i++){
-          const angle=Math.random()*Math.PI*2;
-          const radius=Math.sqrt(Math.random());
-          const x=Math.cos(angle)*radius;
-          const y=Math.sin(angle)*radius;
-          // Two rounded hemispheres with a shallow central cleft create a brain-like silhouette.
-          const cleft= Math.abs(x)<.10 && y<-.05 ? .78 : 1;
-          const lobe=Math.abs(x)>.12 ? 1 : .92;
-          const px=cx+x*rx*cleft*lobe;
-          const py=cy+y*ry;
-          nodes.push({x:px,y:py,baseX:px,baseY:py,phase:Math.random()*Math.PI*2,drift:3+Math.random()*5});
+        let attempts=0;
+        while(nodes.length<190 && attempts<7000){
+          attempts++;
+          const x=cx+(Math.random()*2-1)*rx, y=cy+(Math.random()*2-1)*ry;
+          if(ctx.isPointInPath(outline,x,y)) nodes.push({x,y,baseX:x,baseY:y,phase:Math.random()*Math.PI*2,drift:2+Math.random()*4});
         }
       }
       ctx.clearRect(0,0,width,height);
       const scale=Math.min(width,height)/390;
-      const links=[];
-      for(let i=0;i<nodes.length;i++){
-        const a=nodes[i];
-        for(let j=i+1;j<nodes.length;j++){
-          const b=nodes[j],d=Math.hypot(a.baseX-b.baseX,a.baseY-b.baseY);
-          if(d<Math.min(54,55*scale)) links.push({a,b,d});
-        }
-      }
-      links.forEach(({a,b,d})=>{
-        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-        ctx.strokeStyle="rgba(0,229,255,"+(0.19*(1-d/(58*scale)))+")";
-        ctx.lineWidth=.7;ctx.stroke();
-      });
-      nodes.forEach((p,i)=>{
+
+      ctx.save();
+      ctx.shadowColor="rgba(0,229,255,.42)";ctx.shadowBlur=20*scale;
+      ctx.strokeStyle="rgba(0,229,255,.68)";ctx.lineWidth=1.5*scale;ctx.stroke(outline);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx,cy-ry*.80);
+      ctx.bezierCurveTo(cx-rx*.08,cy-ry*.42,cx+rx*.08,cy+ry*.25,cx,cy+ry*.78);
+      ctx.moveTo(cx-rx*.48,cy-ry*.50);ctx.bezierCurveTo(cx-rx*.20,cy-ry*.62,cx-rx*.18,cy-ry*.30,cx-rx*.42,cy-ry*.12);
+      ctx.moveTo(cx-rx*.72,cy+ry*.12);ctx.bezierCurveTo(cx-rx*.42,cy+ry*.02,cx-rx*.25,cy+ry*.30,cx-rx*.50,cy+ry*.48);
+      ctx.moveTo(cx+rx*.48,cy-ry*.50);ctx.bezierCurveTo(cx+rx*.20,cy-ry*.62,cx+rx*.18,cy-ry*.30,cx+rx*.42,cy-ry*.12);
+      ctx.moveTo(cx+rx*.72,cy+ry*.12);ctx.bezierCurveTo(cx+rx*.42,cy+ry*.02,cx+rx*.25,cy+ry*.30,cx+rx*.50,cy+ry*.48);
+      ctx.strokeStyle="rgba(139,92,246,.58)";ctx.lineWidth=1.1*scale;ctx.stroke();
+      ctx.restore();
+
+      nodes.forEach(p=>{
         const beat=still?0:Math.sin(frame*.035+p.phase);
         p.x=p.baseX+Math.sin(frame*.012+p.phase)*p.drift*scale;
         p.y=p.baseY+Math.cos(frame*.014+p.phase)*p.drift*scale;
-        const radius=(1.5+((i%5===0)?1:0)+beat*.35)*scale;
-        ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,radius),0,Math.PI*2);
-        ctx.fillStyle=i%7===0?"rgba(139,92,246,.95)":"rgba(0,229,255,.92)";ctx.fill();
+        p.radius=(1.45+(beat+1)*.55)*scale;
       });
-      // Subtle paired hemispheric contours are made from the same connected-node language.
-      ctx.beginPath();
-      ctx.moveTo(width*.5,height*.16);ctx.bezierCurveTo(width*.46,height*.28,width*.48,height*.69,width*.5,height*.83);
-      ctx.strokeStyle="rgba(139,92,246,.38)";ctx.lineWidth=1;ctx.stroke();
+      for(let i=0;i<nodes.length;i++){
+        const a=nodes[i];
+        for(let j=i+1;j<nodes.length;j++){
+          const b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+          if(d<Math.min(62,64*scale)){
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+            ctx.strokeStyle="rgba(0,229,255,"+(0.28*(1-d/(66*scale)))+")";
+            ctx.lineWidth=.8*scale;ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach((p,i)=>{
+        ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,p.radius),0,Math.PI*2);
+        ctx.fillStyle=i%8===0?"rgba(174,139,255,.98)":"rgba(0,229,255,.96)";
+        ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=7*scale;ctx.fill();ctx.shadowBlur=0;
+      });
     });
   }
 })();
