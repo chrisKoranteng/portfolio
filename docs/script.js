@@ -174,7 +174,7 @@ if (!reduceMotion && finePointer) {
 }
 
 
-// Two coordinated neural visuals: a node-built name and a continuously pulsing brain.
+// Continuously pulsing neural brain visual.
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -222,96 +222,6 @@ if (!reduceMotion && finePointer) {
       if (animationId) window.cancelAnimationFrame(animationId);
       if (resizeObserver) resizeObserver.disconnect();
     }, { once: true });
-  }
-
-  function nameTargets(width, height) {
-    const offscreen = document.createElement("canvas");
-    offscreen.width = Math.max(1, Math.floor(width));
-    offscreen.height = Math.max(1, Math.floor(height));
-    const off = offscreen.getContext("2d");
-    if (!off) return [];
-    const fontSize = Math.min(width * 0.105, height * 0.43, 66);
-    off.fillStyle = "#fff";
-    off.textAlign = "left";
-    off.textBaseline = "middle";
-    off.font = "800 " + fontSize + "px Inter, Segoe UI, sans-serif";
-    off.fillText("Chris Bram", 2, height * 0.31);
-    off.fillText("Koranteng", 2, height * 0.76);
-    const pixels = off.getImageData(0, 0, offscreen.width, offscreen.height).data;
-    const points = [];
-    const step = width < 420 ? 2.7 : 3.2;
-    for (let y = 0; y < height; y += step) {
-      for (let x = 0; x < width; x += step) {
-        if (pixels[(Math.floor(y) * offscreen.width + Math.floor(x)) * 4 + 3] > 90) points.push({x,y});
-      }
-    }
-    return points;
-  }
-
-  const nameCanvas = document.getElementById("neural-name");
-  const heroName = nameCanvas ? nameCanvas.closest(".hero-name") : null;
-  if (nameCanvas && heroName) {
-    let points = [];
-    let particles = [];
-    let lastSize = "";
-    let hasFormed = false;
-    heroName.classList.add("is-assembling");
-    setupCanvas(nameCanvas, (ctx, width, height, frame, still) => {
-      if (hasFormed) return;
-      if (still) {
-        hasFormed = true;
-        heroName.classList.remove("is-assembling");
-        heroName.classList.add("is-formed");
-        ctx.clearRect(0, 0, width, height);
-        return;
-      }
-      if (frame >= 195) {
-        hasFormed = true;
-        heroName.classList.remove("is-assembling");
-        heroName.classList.add("is-formed");
-        ctx.clearRect(0, 0, width, height);
-        return;
-      }
-
-      const size = Math.round(width) + "x" + Math.round(height);
-      if (size !== lastSize) {
-        lastSize = size;
-        points = nameTargets(width, height);
-        const count = Math.min(points.length, width < 420 ? 950 : 1500);
-        particles = [];
-        for (let i = 0; i < count; i++) {
-          const target = points[Math.floor(i * points.length / count)];
-          particles.push({x:Math.random()*width,y:Math.random()*height,tx:target.x,ty:target.y,phase:Math.random()*Math.PI*2});
-        }
-      }
-      ctx.clearRect(0,0,width,height);
-      const progress = Math.min(1, Math.max(0, (frame-15)/155));
-      const ease = progress*progress*(3-2*progress);
-      for (const p of particles) {
-        const scatter = (1-ease)*25;
-        const tx = p.tx + Math.sin(frame*.018+p.phase)*scatter;
-        const ty = p.ty + Math.cos(frame*.016+p.phase)*scatter;
-        p.x += (tx-p.x)*(.025+ease*.095);
-        p.y += (ty-p.y)*(.025+ease*.095);
-      }
-      for (let i=0;i<particles.length;i++) {
-        const a=particles[i];
-        for (let j=i+1;j<Math.min(i+7,particles.length);j++) {
-          const b=particles[j];
-          const d=Math.hypot(a.x-b.x,a.y-b.y);
-          if (d<23) {
-            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
-            ctx.strokeStyle="rgba(0,229,255,"+((1-d/23)*(.12+ease*.25))+")";
-            ctx.lineWidth=.7;ctx.stroke();
-          }
-        }
-      }
-      particles.forEach((p,i)=>{
-        const pulse=Math.sin(frame*.055+p.phase)*.32;
-        ctx.beginPath();ctx.arc(p.x,p.y,1.05+ease*.45+pulse,0,Math.PI*2);
-        ctx.fillStyle=i%9===0?"rgba(139,92,246,.98)":"rgba(0,229,255,.96)";ctx.fill();
-      });
-    });
   }
 
   const brainCanvas = document.getElementById("neural-brain");

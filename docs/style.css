@@ -238,18 +238,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 }
 
 
-/* CBK identity and neural-name animation */
+/* CBK identity */
 .brand-mark span { color: var(--cyan); }
 .footer-brand { letter-spacing: -.09em; }
-.neural-name-canvas { position: relative; z-index: 2; display: block; width: 100%; height: 360px; overflow: visible; }
-.neural-fallback { display: grid; place-items: center; height: 100%; color: var(--cyan); font-size: 2.5rem; font-weight: 800; }
-@media (max-width: 700px) {
-  .neural-name-canvas { height: 285px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .neural-name-canvas { opacity: .9; }
-}
-
 
 /* Always-visible skill tiles inside toolkit category cards */
 .toolkit-card { min-height: 100%; padding: 24px; border-radius: 8px; }
@@ -272,157 +263,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
   .skill-tile { min-height: auto; }
 }
 
-/* Resilient neural-name canvas with a visible fallback until drawing starts. */
-.neural-name-stage { position: relative; z-index: 2; width: 100%; height: 360px; }
-.neural-name-canvas { position: relative; z-index: 2; width: 100%; height: 100%; }
-.neural-fallback { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; color: var(--cyan); font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -.08em; pointer-events: none; transition: opacity 250ms ease; }
-@media (max-width: 700px) { .neural-name-stage { height: 285px; } }
-
-
-/* The neural-name artwork is free-floating: no orbit rings or circular halo. */
-.hero-visual::before,
-.visual-orbit { display: none !important; }
-.neural-name-stage { width: 100%; }
-
-
-/* Split hero identity: node-built name on the left, living neural brain on the right. */
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-.hero-name { width: 100%; min-height: 1.98em; display: flex; align-items: center; margin: 8px 0 20px; }
-.neural-name-canvas { display: block; width: min(100%, 590px); height: clamp(112px, 16vw, 190px); }
+/* Plain-text identity beside the persistent neural brain. */
+.hero-name { width: 100%; margin: 8px 0 20px; }
 .neural-brain-stage { position: relative; z-index: 2; width: min(100%, 440px); height: 390px; }
 .neural-brain-canvas { display: block; width: 100%; height: 100%; }
 .hero-visual::before, .visual-orbit { display: none !important; }
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
   .neural-brain-stage { height: 320px; }
-  .neural-name-canvas { height: 150px; }
 }
 @media (max-width: 700px) {
   .hero-grid { grid-template-columns: 1fr; }
-  .hero-name { min-height: 132px; }
-  .neural-name-canvas { width: 100%; height: 145px; }
   .hero-visual { min-height: 300px; margin-top: 8px; }
   .neural-brain-stage { height: 300px; width: min(100%, 360px); }
   .visual-label.label-top { top: 2%; right: 8%; }
   .visual-label.label-bottom { bottom: 3%; left: 8%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .neural-name-canvas, .neural-brain-canvas { opacity: .95; }
+  .neural-brain-canvas { opacity: .95; }
 }
 
-/* Keep the accessible fallback available to assistive technology, never visually rendered. */
-.hero-name { position: relative; }
-.hero-name .sr-only {
-  position: absolute !important; width: 1px !important; height: 1px !important;
-  padding: 0 !important; margin: -1px !important; overflow: hidden !important;
-  clip: rect(0,0,0,0) !important; clip-path: inset(50%) !important;
-  white-space: nowrap !important; border: 0 !important; opacity: 0 !important;
-  pointer-events: none !important;
-}
-.neural-name-canvas { flex: 0 1 590px; max-width: 100%; }
-.neural-brain-stage {
-  position: relative; z-index: 2; width: min(100%, 460px); height: 410px;
-  display: grid; place-items: center; overflow: visible;
-}
-.neural-brain-canvas { width: 100%; height: 100%; display: block; }
-@media (max-width: 900px) { .neural-brain-stage { height: 350px; } }
-@media (max-width: 700px) {
-  .neural-brain-stage { width: min(100%, 390px); height: 330px; }
-}
-
-
-/* The name is built from particles, then resolves into clean, permanent text. */
-.hero-name { position: relative; }
-.hero-name-text {
-  display: flex;
-  flex-direction: column;
-  line-height: .99;
-  opacity: 1;
-  transition: opacity 650ms ease;
-}
-.hero-name-text > span {
-  color: transparent;
-  background: linear-gradient(100deg, var(--cyan), #8B8BFF 70%, var(--violet));
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-.neural-name-canvas {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: min(100%, 590px);
-  height: 100%;
-  opacity: 0;
-  transition: opacity 650ms ease;
-}
-.hero-name.is-assembling .hero-name-text { opacity: 0; }
-.hero-name.is-assembling .neural-name-canvas { opacity: 1; }
-.hero-name.is-formed .hero-name-text { opacity: 1; }
-.hero-name.is-formed .neural-name-canvas {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 650ms ease, visibility 0s linear 650ms;
-}
-
-/* The brain silhouette is made by its nodes and links, not an enclosing stroke. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-name-text, .neural-name-canvas { transition: none; }
-}
-
-
-/* Keep the particle canvas and finished name in one exact, mutually exclusive layer. */
-.hero-name {
-  position: relative;
-  display: block;
-  min-height: 1.98em;
-}
-.hero-name .hero-name-text,
-.hero-name .neural-name-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hero-name .hero-name-text {
-  display: block;
-  opacity: 1;
-  visibility: visible;
-  line-height: .99;
-  transition: opacity 650ms ease;
-}
-.hero-name .hero-name-text > span {
-  display: block;
-}
-.hero-name .neural-name-canvas {
-  z-index: 2;
-  display: block;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 650ms ease, visibility 0s linear 650ms;
-}
-.hero-name.is-assembling .hero-name-text {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 250ms ease, visibility 0s linear 250ms;
-}
-.hero-name.is-assembling .neural-name-canvas {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 250ms ease;
-}
-.hero-name.is-formed .hero-name-text {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 650ms ease;
-}
-.hero-name.is-formed .neural-name-canvas {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 650ms ease, visibility 0s linear 650ms;
-}
-@media (max-width: 700px) {
-  .hero-name { min-height: 132px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-name .hero-name-text,
-  .hero-name .neural-name-canvas { transition: none; }
-}
