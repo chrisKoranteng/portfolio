@@ -249,3 +249,25 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 @media (prefers-reduced-motion: reduce) {
   .neural-name-canvas { opacity: .9; }
 }
+
+
+/* Always-visible skill tiles inside toolkit category cards */
+.toolkit-card { min-height: 100%; padding: 24px; border-radius: 8px; }
+.toolkit-card:hover { transform: translateY(-4px); }
+.toolkit-card-heading { display: flex; align-items: flex-start; gap: 14px; min-height: 54px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.toolkit-card-heading .toolkit-number { padding-top: 4px; }
+.toolkit-card-heading .toolkit-title { line-height: 1.45; }
+.toolkit-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 18px 0 0; animation: none; }
+.skill-tile { min-width: 0; min-height: 88px; padding: 13px; background: rgba(8,13,24,.62); border: 1px solid rgba(166,190,218,.1); border-radius: 5px; transition: border-color var(--ease), background var(--ease), transform var(--ease); }
+.skill-tile:hover { transform: translateY(-2px); border-color: rgba(0,229,255,.32); background: rgba(17,30,48,.8); }
+.skill-tile strong { display: block; color: var(--text); font-size: .79rem; line-height: 1.45; }
+.skill-tile small { display: block; margin-top: 6px; color: var(--muted); font-size: .68rem; line-height: 1.6; }
+@media (max-width: 700px) {
+  .toolkit-card { padding: 19px; }
+  .toolkit-content { padding: 15px 0 0; gap: 8px; }
+  .skill-tile { min-height: 80px; padding: 11px; }
+}
+@media (max-width: 390px) {
+  .toolkit-content { grid-template-columns: 1fr; }
+  .skill-tile { min-height: auto; }
+}
