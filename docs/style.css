@@ -202,3 +202,50 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
   .hero-copy > *, .visual-orbit, .visual-core, .visual-core i, .hero-visual::before { animation: none !important; }
   .project-card { will-change: auto; }
 }
+
+
+/* Expandable technical toolkit */
+.toolkit-heading { display: flex; align-items: end; justify-content: space-between; gap: 42px; margin-bottom: 48px; }
+.toolkit-heading .section-description { max-width: 390px; margin: 0 0 5px; }
+.toolkit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.toolkit-card { align-self: start; min-height: 100px; background: var(--surface); border: 1px solid var(--line); transition: border-color var(--ease), transform var(--ease), background var(--ease); }
+.toolkit-card:hover, .toolkit-card[open] { border-color: rgba(0,229,255,.35); background: #0B1422; }
+.toolkit-card[open] { transform: translateY(-2px); }
+.toolkit-card summary { min-height: 100px; display: grid; grid-template-columns: 42px 1fr 22px; align-items: center; gap: 15px; padding: 22px 24px; cursor: pointer; list-style: none; }
+.toolkit-card summary::-webkit-details-marker { display: none; }
+.toolkit-number { color: var(--cyan); font: .7rem "DM Mono", monospace; }
+.toolkit-title { font-size: 1rem; font-weight: 700; letter-spacing: -.025em; }
+.toolkit-plus { position: relative; width: 18px; height: 18px; border: 1px solid rgba(0,229,255,.45); border-radius: 50%; }
+.toolkit-plus::before, .toolkit-plus::after { content: ""; position: absolute; top: 8px; left: 4px; width: 8px; height: 1px; background: var(--cyan); transition: transform var(--ease); }
+.toolkit-plus::after { transform: rotate(90deg); }
+.toolkit-card[open] .toolkit-plus::after { transform: rotate(0); }
+.toolkit-content { padding: 0 24px 22px 81px; animation: toolkit-reveal 260ms ease both; }
+.toolkit-item { padding: 12px 0; border-top: 1px solid var(--line); }
+.toolkit-item strong, .toolkit-item small { display: block; }
+.toolkit-item strong { font-size: .84rem; }
+.toolkit-item small { margin-top: 3px; color: var(--muted); font-size: .76rem; line-height: 1.7; }
+.toolkit-note { margin-top: 22px; color: var(--faint); font: .68rem "DM Mono", monospace; line-height: 1.8; }
+@keyframes toolkit-reveal { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+  .toolkit-heading { display: block; }
+  .toolkit-heading .section-description { margin-top: 20px; }
+  .toolkit-grid { grid-template-columns: 1fr; }
+  .toolkit-card summary { min-height: 86px; padding: 18px; grid-template-columns: 30px 1fr 22px; gap: 12px; }
+  .toolkit-content { padding: 0 18px 18px 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolkit-content { animation: none; }
+}
+
+
+/* CBK identity and neural-name animation */
+.brand-mark span { color: var(--cyan); }
+.footer-brand { letter-spacing: -.09em; }
+.neural-name-canvas { position: relative; z-index: 2; display: block; width: 100%; height: 360px; overflow: visible; }
+.neural-fallback { display: grid; place-items: center; height: 100%; color: var(--cyan); font-size: 2.5rem; font-weight: 800; }
+@media (max-width: 700px) {
+  .neural-name-canvas { height: 285px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .neural-name-canvas { opacity: .9; }
+}

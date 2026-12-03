@@ -172,3 +172,140 @@ if (!reduceMotion && finePointer) {
     });
   });
 }
+
+
+// Neural network name reveal: particles connect, then assemble the full name.
+(() => {
+  const canvas = document.getElementById("neural-name");
+  if (!canvas) return;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const particles = [];
+  let width = 0;
+  let height = 0;
+  let frame = 0;
+  let targets = [];
+  let animationId;
+
+  function buildTargets() {
+    const offscreen = document.createElement("canvas");
+    const off = offscreen.getContext("2d");
+    offscreen.width = Math.max(1, Math.floor(width));
+    offscreen.height = Math.max(1, Math.floor(height));
+    const fontSize = Math.min(width * 0.105, height * 0.17, 43);
+    off.fillStyle = "#fff";
+    off.textAlign = "center";
+    off.textBaseline = "middle";
+    off.font = "800 " + fontSize + "px Inter, Segoe UI, sans-serif";
+    off.fillText("CHRIS BRAM", width / 2, height / 2 - fontSize * 0.48);
+    off.fillText("KORANTENG", width / 2, height / 2 + fontSize * 0.62);
+    const pixels = off.getImageData(0, 0, offscreen.width, offscreen.height).data;
+    const points = [];
+    const step = width < 420 ? 4 : 5;
+    for (let y = 0; y < offscreen.height; y += step) {
+      for (let x = 0; x < offscreen.width; x += step) {
+        if (pixels[(y * offscreen.width + x) * 4 + 3] > 120) {
+          points.push({ x, y });
+        }
+      }
+    }
+    return points;
+  }
+
+  function resize() {
+    const bounds = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(1, bounds.width);
+    height = Math.max(1, bounds.height);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    targets = buildTargets();
+    const count = Math.min(targets.length, width < 420 ? 420 : 680);
+    particles.length = 0;
+    for (let i = 0; i < count; i++) {
+      const target = targets[Math.floor(i * targets.length / count)];
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        tx: target.x,
+        ty: target.y,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    if (reducedMotion) drawFinal();
+  }
+
+  function drawFinal() {
+    context.clearRect(0, 0, width, height);
+    particles.forEach((p) => {
+      context.beginPath();
+      context.arc(p.tx, p.ty, 1.25, 0, Math.PI * 2);
+      context.fillStyle = "rgba(0,229,255,.9)";
+      context.fill();
+    });
+  }
+
+  function animate() {
+    if (reducedMotion) return;
+    frame++;
+    context.clearRect(0, 0, width, height);
+    const assemble = Math.min(1, Math.max(0, (frame - 35) / 150));
+    const eased = assemble * assemble * (3 - 2 * assemble);
+
+    // A loose constellation gradually tightens into the letterforms.
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const driftX = Math.sin(frame * .018 + p.phase) * (1 - eased) * 22;
+      const driftY = Math.cos(frame * .015 + p.phase) * (1 - eased) * 18;
+      p.x += (p.tx + driftX - p.x) * (0.018 + eased * 0.075);
+      p.y += (p.ty + driftY - p.y) * (0.018 + eased * 0.075);
+    }
+
+    // Draw short links between nearby particles to suggest neural connections.
+    for (let i = 0; i < particles.length; i += 2) {
+      const a = particles[i];
+      for (let j = i + 1; j < Math.min(i + 9, particles.length); j += 2) {
+        const b = particles[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const distance = Math.hypot(dx, dy);
+        const limit = 34 + (1 - eased) * 26;
+        if (distance < limit) {
+          context.beginPath();
+          context.moveTo(a.x, a.y);
+          context.lineTo(b.x, b.y);
+          context.strokeStyle = "rgba(0,229,255," + ((1 - distance / limit) * (.15 + eased * .22)) + ")";
+          context.lineWidth = .65;
+          context.stroke();
+        }
+      }
+    }
+
+    particles.forEach((p, i) => {
+      context.beginPath();
+      context.arc(p.x, p.y, 1.1 + eased * .35, 0, Math.PI * 2);
+      context.fillStyle = i % 7 === 0 ? "rgba(139,92,246,.95)" : "rgba(0,229,255,.92)";
+      context.fill();
+    });
+
+    if (assemble < 1 || frame % 3 !== 0) {
+      animationId = window.requestAnimationFrame(animate);
+    } else {
+      // Keep a subtle pulse after the name has formed.
+      animationId = window.requestAnimationFrame(animate);
+    }
+  }
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+  } else {
+    window.addEventListener("resize", resize);
+  }
+  resize();
+  if (!reducedMotion) animationId = window.requestAnimationFrame(animate);
+  window.addEventListener("pagehide", () => window.cancelAnimationFrame(animationId), { once: true });
+})();
