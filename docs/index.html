@@ -1,225 +1,128 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Chris Bram Koranteng — Machine Learning Engineer in Training, building practical projects in machine learning and artificial intelligence.">
-
-    <title>Chris Bram Koranteng | Machine Learning Engineer in Training</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080D18">
+  <meta name="description" content="Chris Bram Koranteng — AI/ML Engineer in Training. Exploring artificial intelligence and machine learning through practical projects.">
+  <title>Chris Bram Koranteng | AI/ML Engineer in Training</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
-<header>
-    <nav class="navbar" aria-label="Main navigation">
-        <a href="#home" class="logo">CK<span>.</span></a>
-
-        <ul class="nav-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#contact">Contact</a></li>
+  <div class="site-shell">
+    <header class="site-header">
+      <nav class="navbar container" aria-label="Main navigation">
+        <a class="brand" href="#home" aria-label="CK home"><span class="brand-mark">C<span>K</span></span><span class="brand-dot">.</span></a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation">
+          <span></span><span></span>
+        </button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Languages</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a class="nav-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a></li>
         </ul>
-    </nav>
-</header>
+      </nav>
+    </header>
 
-<main>
-
-    <!-- Hero -->
-    <section id="home" class="hero">
-        <div class="hero-content">
-
-            <p class="intro">HELLO, I'M</p>
-
-            <h1>Chris Bram <span>Koranteng</span></h1>
-
-            <h2>Machine Learning Engineer in Training</h2>
-
-            <p class="hero-description">
-                Building practical solutions through machine learning,
-                artificial intelligence, programming and continuous experimentation.
-            </p>
-
-            <div class="hero-buttons">
-                <a href="#projects" class="btn primary-btn">Explore My Work</a>
-                <a href="#contact" class="btn secondary-btn">Get In Touch</a>
+    <main>
+      <section class="hero section-wrap" id="home">
+        <div class="hero-grid container">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> AI / MACHINE LEARNING</p>
+            <p class="hero-kicker">Hello, I'm</p>
+            <h1>Chris Bram<br><span>Koranteng.</span></h1>
+            <h2>AI/ML Engineer <span class="muted-title">in Training</span></h2>
+            <p class="hero-description">I’m exploring how intelligent systems work and building practical projects to turn what I learn into working software.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#projects">Explore my work <span aria-hidden="true">↘</span></a>
+              <a class="button button-quiet" href="https://github.com/ckkoranteng16-spec" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
             </div>
+            <div class="hero-meta"><span class="availability-dot"></span> Learning. Building. Improving.</div>
+          </div>
 
+          <div class="hero-visual" aria-label="Decorative AI-inspired graphic">
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
+            <div class="visual-core"><span>CK</span><i></i></div>
+            <span class="visual-label label-top">01 / EXPLORE</span>
+            <span class="visual-label label-bottom">BUILD WITH PURPOSE</span>
+            <span class="visual-coordinate coordinate-left">AI<span>·</span>ML</span>
+            <span class="visual-coordinate coordinate-right">GH / 2026</span>
+          </div>
         </div>
-    </section>
-
-
-    <!-- About -->
-    <section id="about" class="about-section">
-
-        <div class="section-heading">
-            <span class="section-label">GET TO KNOW ME</span>
-            <h2>About <span>Me</span></h2>
+        <div class="hero-bottom container">
+          <span>SCROLL TO EXPLORE</span><span class="scroll-line"></span><span class="hero-index">01 — 04</span>
         </div>
+      </section>
 
-        <div class="about-container">
-
-            <div class="about-text">
-
-                <h3>Learning by building.</h3>
-
-                <p>
-                    I'm Chris Bram Koranteng, a Machine Learning Engineer
-                    in Training developing practical skills in machine
-                    learning and artificial intelligence.
-                </p>
-
-                <p>
-                    My work so far includes building a Gemini function-calling
-                    agent and exploring how data preprocessing affects
-                    customer churn classification models.
-                </p>
-
-                <p>
-                    I enjoy understanding how systems work, testing ideas
-                    with data and improving my skills through hands-on projects.
-                </p>
-
-            </div>
-
-            <div class="about-details">
-
-                <article class="detail-card">
-                    <span class="detail-number">01</span>
-                    <div>
-                        <h4>Machine Learning</h4>
-                        <p>Working with classification, regression and model evaluation.</p>
-                    </div>
-                </article>
-
-                <article class="detail-card">
-                    <span class="detail-number">02</span>
-                    <div>
-                        <h4>AI Applications</h4>
-                        <p>Exploring LLMs, function calling and application development.</p>
-                    </div>
-                </article>
-
-                <article class="detail-card">
-                    <span class="detail-number">03</span>
-                    <div>
-                        <h4>Data Preparation</h4>
-                        <p>Cleaning, transforming and exploring datasets for modelling.</p>
-                    </div>
-                </article>
-
-            </div>
-        </div>
-    </section>
-
-
-    <!-- Skills -->
-    <section id="skills" class="skills-section">
-
-        <div class="section-heading">
-            <span class="section-label">WHAT I WORK WITH</span>
-            <h2>Technical <span>Skills</span></h2>
-        </div>
-
-        <div class="skills-grid">
-
-            <div class="skill-card">
-                <h3>Programming</h3>
-                <ul>
-                    <li>Python</li>
-                    <li>SQL (Foundational)</li>
-                </ul>
-            </div>
-
-            <div class="skill-card">
-                <h3>Machine Learning</h3>
-                <ul>
-                    <li>Scikit-learn</li>
-                    <li>Classification</li>
-                    <li>Regression</li>
-                    <li>Model Training</li>
-                    <li>Model Evaluation</li>
-                </ul>
-            </div>
-
-            <div class="skill-card">
-                <h3>Data Analysis</h3>
-                <ul>
-                    <li>NumPy</li>
-                    <li>Pandas</li>
-                    <li>Data Preprocessing</li>
-                    <li>Exploratory Data Analysis</li>
-                    <li>Seaborn</li>
-                </ul>
-            </div>
-
-            <div class="skill-card">
-                <h3>Development Tools</h3>
-                <ul>
-                    <li>Git &amp; GitHub</li>
-                    <li>VS Code</li>
-                    <li>Jupyter Notebook</li>
-                    <li>FastAPI</li>
-                    <li>Pydantic</li>
-                </ul>
-            </div>
-
-        </div>
-    </section>
-
-
-    <!-- Projects -->
-    <section id="projects" class="projects-section">
-
+      <section class="about section-wrap" id="about">
         <div class="container">
-
-            <div class="section-heading">
-                <span class="section-label">MY WORK</span>
-                <h2>Projects</h2>
-                <p>Practical projects in artificial intelligence and machine learning.</p>
+          <div class="section-intro reveal">
+            <p class="eyebrow"><span class="eyebrow-line"></span> A LITTLE ABOUT ME</p>
+            <h2>Curiosity first.<br><span>Understanding always.</span></h2>
+          </div>
+          <div class="about-grid">
+            <div class="about-main reveal">
+              <p class="large-copy">I’m Chris, a computer science student building my foundation in artificial intelligence and machine learning.</p>
+              <p>I’m interested in understanding what happens beneath the surface of intelligent systems — from preparing data and evaluating models to exploring how AI applications are put together.</p>
+              <p>I learn best by experimenting, building, reviewing what worked, and improving the result. This portfolio documents that process.</p>
             </div>
-
-            <!-- Project cards are generated by JavaScript -->
-            <div class="projects-grid" id="projects-grid"></div>
-
+            <aside class="focus-panel reveal">
+              <p class="panel-label">CURRENT DIRECTION</p>
+              <div class="focus-item"><span>01</span><div><strong>Machine learning</strong><small>Models, experiments and evaluation</small></div></div>
+              <div class="focus-item"><span>02</span><div><strong>AI applications</strong><small>Agents, language models and tools</small></div></div>
+              <div class="focus-item"><span>03</span><div><strong>Neural networks</strong><small>Learning by building from the fundamentals</small></div></div>
+            </aside>
+          </div>
         </div>
-    </section>
+      </section>
 
-
-    <!-- Contact -->
-    <section id="contact" class="contact-section">
-
-        <div class="section-heading">
-            <span class="section-label">GET IN TOUCH</span>
-            <h2>Let's <span>Connect</span></h2>
+      <section class="skills section-wrap" id="skills">
+        <div class="container skills-layout">
+          <div class="section-intro reveal">
+            <p class="eyebrow"><span class="eyebrow-line"></span> MY TOOLKIT</p>
+            <h2>Programming<br><span>languages.</span></h2>
+            <p class="section-description">A focused list of the languages I’m developing and using in my work.</p>
+          </div>
+          <div class="language-list reveal">
+            <article class="language-card"><span class="language-number">01</span><div><h3>Python</h3><p>My primary language for machine learning and AI projects.</p></div><span class="language-symbol">Py</span></article>
+            <article class="language-card"><span class="language-number">02</span><div><h3>C++</h3><p>Building programming fundamentals and problem-solving experience.</p></div><span class="language-symbol">C<span>++</span></span></article>
+          </div>
         </div>
+      </section>
 
-        <p>
-            Interested in collaborating or discussing machine learning
-            and artificial intelligence?
-        </p>
+      <section class="projects section-wrap" id="projects">
+        <div class="container">
+          <div class="projects-heading reveal">
+            <div class="section-intro">
+              <p class="eyebrow"><span class="eyebrow-line"></span> SELECTED WORK</p>
+              <h2>Built through<br><span>experimentation.</span></h2>
+            </div>
+            <p class="section-description">A selection of practical work in AI and machine learning. More projects will appear as I build and learn.</p>
+          </div>
+          <div class="projects-grid" id="projects-grid" aria-live="polite"></div>
+        </div>
+      </section>
 
-        <a class="contact-link" href="mailto:ckkoranteng16@gmail.com">
-            Send me an email
-        </a>
+      <section class="contact section-wrap" id="contact">
+        <div class="container contact-inner reveal">
+          <p class="eyebrow"><span class="eyebrow-line"></span> HAVE A QUESTION OR AN IDEA?</p>
+          <h2>Let’s start a<br><span>conversation.</span></h2>
+          <p>I’m open to connecting with people interested in AI, machine learning and thoughtful technology.</p>
+          <a class="button button-primary" href="mailto:ckkoranteng16@gmail.com">Get in touch <span aria-hidden="true">↗</span></a>
+          <div class="contact-socials"><a href="https://github.com/ckkoranteng16-spec" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="mailto:ckkoranteng16@gmail.com">Email ↗</a></div>
+        </div>
+      </section>
+    </main>
 
-    </section>
-
-</main>
-
-
-<footer>
-    <p>
-        &copy; <span id="current-year"></span>
-        Chris Bram Koranteng. All rights reserved.
-    </p>
-</footer>
-
-
-<script src="script.js"></script>
-
+    <footer class="site-footer">
+      <div class="container footer-inner"><a class="footer-brand" href="#home">CK<span>.</span></a><p>Designed around curiosity. Built with intention.</p><p>© <span id="current-year"></span> Chris Bram Koranteng</p></div>
+    </footer>
+  </div>
+  <script src="script.js"></script>
 </body>
 </html>
