@@ -174,156 +174,177 @@ if (!reduceMotion && finePointer) {
 }
 
 
-// Neural network name reveal: particles connect, then assemble the full name.
+// Two coordinated neural visuals: a node-built name and a continuously pulsing brain.
 (() => {
-  const canvas = document.getElementById("neural-name");
-  const fallback = document.querySelector(".neural-fallback");
-  if (!canvas) return;
-
-  const context = canvas.getContext("2d");
-  if (!context) return;
-
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const particles = [];
-  let width = 0;
-  let height = 0;
-  let frame = 0;
-  let targets = [];
-  let animationId = 0;
-  let resizeObserver;
 
-  function buildTargets() {
+  function setupCanvas(canvas, draw) {
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let animationId = 0;
+    let resizeObserver;
+
+    function resize() {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      frame = 0;
+      if (reducedMotion) draw(context, width, height, 10000, true);
+      else {
+        if (animationId) window.cancelAnimationFrame(animationId);
+        const animate = () => {
+          frame++;
+          draw(context, width, height, frame, false);
+          animationId = window.requestAnimationFrame(animate);
+        };
+        animate();
+      }
+    }
+
+    if ("ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(canvas);
+    } else {
+      window.addEventListener("resize", resize);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+    else resize();
+    window.addEventListener("pagehide", () => {
+      if (animationId) window.cancelAnimationFrame(animationId);
+      if (resizeObserver) resizeObserver.disconnect();
+    }, { once: true });
+  }
+
+  function nameTargets(width, height) {
     const offscreen = document.createElement("canvas");
-    const off = offscreen.getContext("2d");
-    if (!off) return [];
-
     offscreen.width = Math.max(1, Math.floor(width));
     offscreen.height = Math.max(1, Math.floor(height));
-    const fontSize = Math.max(20, Math.min(width * 0.105, height * 0.17, 43));
+    const off = offscreen.getContext("2d");
+    if (!off) return [];
+    const fontSize = Math.min(width * 0.105, height * 0.43, 66);
     off.fillStyle = "#fff";
-    off.textAlign = "center";
+    off.textAlign = "left";
     off.textBaseline = "middle";
     off.font = "800 " + fontSize + "px Inter, Segoe UI, sans-serif";
-    off.fillText("CHRIS BRAM", width / 2, height / 2 - fontSize * 0.48);
-    off.fillText("KORANTENG", width / 2, height / 2 + fontSize * 0.62);
-
+    off.fillText("Chris Bram", 2, height * 0.31);
+    off.fillText("Koranteng.", 2, height * 0.76);
     const pixels = off.getImageData(0, 0, offscreen.width, offscreen.height).data;
     const points = [];
-    const step = width < 420 ? 3 : 4;
-    for (let y = 0; y < offscreen.height; y += step) {
-      for (let x = 0; x < offscreen.width; x += step) {
-        if (pixels[(y * offscreen.width + x) * 4 + 3] > 100) points.push({ x, y });
+    const step = width < 420 ? 2.7 : 3.2;
+    for (let y = 0; y < height; y += step) {
+      for (let x = 0; x < width; x += step) {
+        if (pixels[(Math.floor(y) * offscreen.width + Math.floor(x)) * 4 + 3] > 90) points.push({x,y});
       }
     }
     return points;
   }
 
-  function drawFinal() {
-    context.clearRect(0, 0, width, height);
-    particles.forEach((p, i) => {
-      context.beginPath();
-      context.arc(p.tx, p.ty, 1.35, 0, Math.PI * 2);
-      context.fillStyle = i % 7 === 0 ? "rgba(139,92,246,.95)" : "rgba(0,229,255,.95)";
-      context.fill();
-    });
-    if (fallback) fallback.style.opacity = "0";
-  }
-
-  function resize() {
-    const bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = bounds.width;
-    height = bounds.height;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    targets = buildTargets();
-    if (!targets.length) return;
-
-    const count = Math.min(targets.length, width < 420 ? 650 : 900);
-    particles.length = 0;
-    for (let i = 0; i < count; i++) {
-      const target = targets[Math.floor(i * targets.length / count)];
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        tx: target.x,
-        ty: target.y,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-
-    frame = 0;
-    if (reducedMotion) drawFinal();
-    else {
-      if (animationId) window.cancelAnimationFrame(animationId);
-      animationId = window.requestAnimationFrame(animate);
-    }
-  }
-
-  function animate() {
-    frame++;
-    context.clearRect(0, 0, width, height);
-    const assemble = Math.min(1, Math.max(0, (frame - 25) / 135));
-    const eased = assemble * assemble * (3 - 2 * assemble);
-
-    for (const p of particles) {
-      const driftX = Math.sin(frame * 0.018 + p.phase) * (1 - eased) * 22;
-      const driftY = Math.cos(frame * 0.015 + p.phase) * (1 - eased) * 18;
-      p.x += (p.tx + driftX - p.x) * (0.025 + eased * 0.075);
-      p.y += (p.ty + driftY - p.y) * (0.025 + eased * 0.075);
-    }
-
-    for (let i = 0; i < particles.length; i += 2) {
-      const a = particles[i];
-      for (let j = i + 1; j < Math.min(i + 9, particles.length); j += 2) {
-        const b = particles[j];
-        const distance = Math.hypot(a.x - b.x, a.y - b.y);
-        const limit = 34 + (1 - eased) * 26;
-        if (distance < limit) {
-          context.beginPath();
-          context.moveTo(a.x, a.y);
-          context.lineTo(b.x, b.y);
-          context.strokeStyle = "rgba(0,229,255," + ((1 - distance / limit) * (0.15 + eased * 0.22)) + ")";
-          context.lineWidth = 0.65;
-          context.stroke();
+  const nameCanvas = document.getElementById("neural-name");
+  if (nameCanvas) {
+    let points = [];
+    let particles = [];
+    let lastSize = "";
+    setupCanvas(nameCanvas, (ctx, width, height, frame, still) => {
+      const size = Math.round(width) + "x" + Math.round(height);
+      if (size !== lastSize) {
+        lastSize = size;
+        points = nameTargets(width, height);
+        const count = Math.min(points.length, width < 420 ? 950 : 1500);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const target = points[Math.floor(i * points.length / count)];
+          particles.push({x: Math.random()*width, y: Math.random()*height, tx:target.x, ty:target.y, phase:Math.random()*Math.PI*2});
         }
       }
-    }
-
-    particles.forEach((p, i) => {
-      context.beginPath();
-      context.arc(p.x, p.y, 1.1 + eased * 0.35, 0, Math.PI * 2);
-      context.fillStyle = i % 7 === 0 ? "rgba(139,92,246,.95)" : "rgba(0,229,255,.92)";
-      context.fill();
+      ctx.clearRect(0,0,width,height);
+      const progress = still ? 1 : Math.min(1, Math.max(0, (frame-15)/155));
+      const ease = progress*progress*(3-2*progress);
+      for (const p of particles) {
+        const scatter = (1-ease)*25;
+        const tx = p.tx + Math.sin(frame*.018+p.phase)*scatter;
+        const ty = p.ty + Math.cos(frame*.016+p.phase)*scatter;
+        p.x += (tx-p.x)*(.025+ease*.095);
+        p.y += (ty-p.y)*(.025+ease*.095);
+      }
+      for (let i=0;i<particles.length;i++) {
+        const a=particles[i];
+        for (let j=i+1;j<Math.min(i+7,particles.length);j++) {
+          const b=particles[j];
+          const d=Math.hypot(a.x-b.x,a.y-b.y);
+          if (d<23) {
+            ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+            ctx.strokeStyle="rgba(0,229,255,"+((1-d/23)*(.12+ease*.25))+")";
+            ctx.lineWidth=.7;ctx.stroke();
+          }
+        }
+      }
+      particles.forEach((p,i)=>{
+        const pulse=still?0:Math.sin(frame*.055+p.phase)*.32;
+        ctx.beginPath();ctx.arc(p.x,p.y,1.05+ease*.45+pulse,0,Math.PI*2);
+        ctx.fillStyle=i%9===0?"rgba(139,92,246,.98)":"rgba(0,229,255,.96)";ctx.fill();
+      });
     });
-
-    if (fallback) fallback.style.opacity = "0";
-    animationId = window.requestAnimationFrame(animate);
   }
 
-  function startAfterFonts() {
-    resize();
+  const brainCanvas = document.getElementById("neural-brain");
+  if (brainCanvas) {
+    let nodes = [];
+    let lastSize = "";
+    setupCanvas(brainCanvas, (ctx,width,height,frame,still)=>{
+      const size=Math.round(width)+"x"+Math.round(height);
+      if(size!==lastSize){
+        lastSize=size;nodes=[];
+        const cx=width*.5, cy=height*.5;
+        const rx=Math.min(width*.39,height*.39), ry=Math.min(height*.39,width*.39);
+        for(let i=0;i<155;i++){
+          const angle=Math.random()*Math.PI*2;
+          const radius=Math.sqrt(Math.random());
+          const x=Math.cos(angle)*radius;
+          const y=Math.sin(angle)*radius;
+          // Two rounded hemispheres with a shallow central cleft create a brain-like silhouette.
+          const cleft= Math.abs(x)<.10 && y<-.05 ? .78 : 1;
+          const lobe=Math.abs(x)>.12 ? 1 : .92;
+          const px=cx+x*rx*cleft*lobe;
+          const py=cy+y*ry;
+          nodes.push({x:px,y:py,baseX:px,baseY:py,phase:Math.random()*Math.PI*2,drift:3+Math.random()*5});
+        }
+      }
+      ctx.clearRect(0,0,width,height);
+      const scale=Math.min(width,height)/390;
+      const links=[];
+      for(let i=0;i<nodes.length;i++){
+        const a=nodes[i];
+        for(let j=i+1;j<nodes.length;j++){
+          const b=nodes[j],d=Math.hypot(a.baseX-b.baseX,a.baseY-b.baseY);
+          if(d<Math.min(54,55*scale)) links.push({a,b,d});
+        }
+      }
+      links.forEach(({a,b,d})=>{
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle="rgba(0,229,255,"+(0.19*(1-d/(58*scale)))+")";
+        ctx.lineWidth=.7;ctx.stroke();
+      });
+      nodes.forEach((p,i)=>{
+        const beat=still?0:Math.sin(frame*.035+p.phase);
+        p.x=p.baseX+Math.sin(frame*.012+p.phase)*p.drift*scale;
+        p.y=p.baseY+Math.cos(frame*.014+p.phase)*p.drift*scale;
+        const radius=(1.5+((i%5===0)?1:0)+beat*.35)*scale;
+        ctx.beginPath();ctx.arc(p.x,p.y,Math.max(1,radius),0,Math.PI*2);
+        ctx.fillStyle=i%7===0?"rgba(139,92,246,.95)":"rgba(0,229,255,.92)";ctx.fill();
+      });
+      // Subtle paired hemispheric contours are made from the same connected-node language.
+      ctx.beginPath();
+      ctx.moveTo(width*.5,height*.16);ctx.bezierCurveTo(width*.46,height*.28,width*.48,height*.69,width*.5,height*.83);
+      ctx.strokeStyle="rgba(139,92,246,.38)";ctx.lineWidth=1;ctx.stroke();
+    });
   }
-
-  if ("ResizeObserver" in window) {
-    resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas);
-  } else {
-    window.addEventListener("resize", resize);
-  }
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(startAfterFonts);
-  } else {
-    startAfterFonts();
-  }
-
-  window.addEventListener("pagehide", () => {
-    if (animationId) window.cancelAnimationFrame(animationId);
-    if (resizeObserver) resizeObserver.disconnect();
-  }, { once: true });
 })();
