@@ -4,10 +4,15 @@ const projects = [
     category: "AI APPLICATION",
     title: "Upcode",
     status: "Live project",
-    description: "A hobbyist AI assistant built around Gemini function calling. It connects a conversational interface to a curated set of Python utilities, with a FastAPI backend and an installable web experience.",
-    tags: ["Python", "AI agent", "Function calling"],
+    description: "A hobbyist AI assistant that connects a conversational interface to Python utilities through Gemini function calling and a FastAPI backend.",
+    caseStudy: [
+      { label: "Challenge", text: "Build an assistant that can do more than generate text by connecting natural-language requests to useful application functions." },
+      { label: "Approach", text: "Integrated Gemini function calling with a FastAPI backend and a curated set of Python utilities, then built an installable web interface." },
+      { label: "What it demonstrates", text: "AI tool integration, API design, prompt-to-tool workflows and turning an AI experiment into a usable application." }
+    ],
+    tags: ["Python", "AI agent", "Gemini function calling", "FastAPI"],
     links: [
-      { label: "Explore the live app ↗", url: "https://ckkoranteng16-spec.github.io/first-agent/" },
+      { label: "Try Upcode live ↗", url: "https://first-agent.ethiodeploy.app/" },
       { label: "View source code ↗", url: "https://github.com/ckkoranteng16-spec/first-agent" }
     ],
     glow: "rgba(255,212,121,.18)"
@@ -16,11 +21,16 @@ const projects = [
     index: "02",
     category: "MACHINE LEARNING",
     title: "Telco Customer Churn",
-    status: "Completed",
-    description: "A practical machine-learning study of how preprocessing choices influence customer churn classification, comparing Decision Tree and Logistic Regression models across different preparation strategies.",
-    tags: ["Python", "Classification", "Model evaluation"],
+    status: "Notebook project",
+    description: "An experiment investigating how data-preparation choices affect a model's ability to identify customers likely to churn.",
+    caseStudy: [
+      { label: "Question", text: "How do missing-value treatment, encoding, scaling and class imbalance affect churn classification?" },
+      { label: "Approach", text: "Prepared the IBM Telco dataset, compared strategies for missing TotalCharges values, used scaled numerical and one-hot encoded categorical features, and evaluated Decision Tree and Logistic Regression models." },
+      { label: "Recorded result", text: "In the class-weighted Logistic Regression experiment, the churn class reached an F1-score of 0.629 and recall of 0.812. The project highlights the trade-offs involved in detecting more potential churners." }
+    ],
+    tags: ["Python", "Scikit-learn", "Classification", "F1 & recall"],
     links: [
-      { label: "View project repository ↗", url: "https://github.com/ckkoranteng16-spec/Telco-Churn-Project" }
+      { label: "Explore notebook & source ↗", url: "https://github.com/ckkoranteng16-spec/Telco-Churn-Project" }
     ],
     glow: "rgba(245,185,66,.16)"
   }
@@ -61,6 +71,19 @@ function createProjectCard(project) {
     tags.appendChild(item);
   });
 
+  const caseStudy = document.createElement("div");
+  caseStudy.className = "project-case-study";
+  project.caseStudy.forEach((detail) => {
+    const item = document.createElement("div");
+    item.className = "case-study-item";
+    const label = document.createElement("h4");
+    label.textContent = detail.label;
+    const text = document.createElement("p");
+    text.textContent = detail.text;
+    item.append(label, text);
+    caseStudy.appendChild(item);
+  });
+
   const footer = document.createElement("div");
   footer.className = "project-footer";
   project.links.forEach((link) => {
@@ -72,7 +95,7 @@ function createProjectCard(project) {
     footer.appendChild(anchor);
   });
 
-  article.append(top, index, title, description, tags, footer);
+  article.append(top, index, title, description, caseStudy, tags, footer);
   return article;
 }
 

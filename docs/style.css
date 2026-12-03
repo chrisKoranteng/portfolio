@@ -411,3 +411,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
   .section-wrap:not(.hero)::before { animation: none; }
   .neural-brain-stage { transition: none; transform: none; }
 }
+
+
+/* Project case-study details */
+.project-case-study {
+  display: grid;
+  gap: 15px;
+  margin-top: 24px;
+}
+.case-study-item {
+  padding-left: 14px;
+  border-left: 1px solid rgba(255,212,121,.34);
+}
+.case-study-item h4 {
+  color: var(--cyan);
+  font: 500 .64rem "DM Mono", monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.case-study-item p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.75;
+}
+.project-tags { margin-top: 22px; }
+.project-footer { padding-top: 26px; }
