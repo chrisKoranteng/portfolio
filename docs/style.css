@@ -367,3 +367,62 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 @media (prefers-reduced-motion: reduce) {
   .hero-name-text, .neural-name-canvas { transition: none; }
 }
+
+
+/* Keep the particle canvas and finished name in one exact, mutually exclusive layer. */
+.hero-name {
+  position: relative;
+  display: block;
+  min-height: 1.98em;
+}
+.hero-name .hero-name-text,
+.hero-name .neural-name-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-name .hero-name-text {
+  display: block;
+  opacity: 1;
+  visibility: visible;
+  line-height: .99;
+  transition: opacity 650ms ease;
+}
+.hero-name .hero-name-text > span {
+  display: block;
+}
+.hero-name .neural-name-canvas {
+  z-index: 2;
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 650ms ease, visibility 0s linear 650ms;
+}
+.hero-name.is-assembling .hero-name-text {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+.hero-name.is-assembling .neural-name-canvas {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 250ms ease;
+}
+.hero-name.is-formed .hero-name-text {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 650ms ease;
+}
+.hero-name.is-formed .neural-name-canvas {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 650ms ease, visibility 0s linear 650ms;
+}
+@media (max-width: 700px) {
+  .hero-name { min-height: 132px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-name .hero-name-text,
+  .hero-name .neural-name-canvas { transition: none; }
+}
