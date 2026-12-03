@@ -292,3 +292,35 @@ if (!reduceMotion && finePointer) {
     });
   }
 })();
+
+
+// Subtle pointer response for the neural brain and project-card light fields.
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (reduceMotion || !finePointer) return;
+
+  const heroVisual = document.querySelector(".hero-visual");
+  const brainStage = document.querySelector(".neural-brain-stage");
+  if (heroVisual && brainStage) {
+    heroVisual.addEventListener("pointermove", (event) => {
+      const bounds = heroVisual.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      brainStage.style.setProperty("--brain-x", (x * 9).toFixed(1) + "px");
+      brainStage.style.setProperty("--brain-y", (y * 7).toFixed(1) + "px");
+    });
+    heroVisual.addEventListener("pointerleave", () => {
+      brainStage.style.setProperty("--brain-x", "0px");
+      brainStage.style.setProperty("--brain-y", "0px");
+    });
+  }
+
+  document.querySelectorAll(".project-card").forEach((card) => {
+    card.addEventListener("pointermove", (event) => {
+      const bounds = card.getBoundingClientRect();
+      card.style.setProperty("--pointer-x", (event.clientX - bounds.left) + "px");
+      card.style.setProperty("--pointer-y", (event.clientY - bounds.top) + "px");
+    });
+  });
+})();
