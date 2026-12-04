@@ -254,17 +254,19 @@ if (!reduceMotion && finePointer) {
     setupCanvas(brainCanvas, (ctx,width,height,frame,still) => {
       const size=Math.round(width)+"x"+Math.round(height);
       const cx=width*.5, cy=height*.51;
-      const rx=Math.min(width*.46,height*.52), ry=Math.min(height*.44,width*.39);
+      // Keep a broad, rounded brain silhouette at every canvas aspect ratio.
+      const rx=Math.min(width*.43,height*.58);
+      const ry=rx*.76;
       const outline=new Path2D();
-      outline.moveTo(cx,cy-ry*.82);
-      outline.bezierCurveTo(cx+rx*.16,cy-ry*1.04,cx+rx*.54,cy-ry*.98,cx+rx*.63,cy-ry*.68);
-      outline.bezierCurveTo(cx+rx*.98,cy-ry*.60,cx+rx*1.02,cy-ry*.22,cx+rx*.88,cy+ry*.02);
-      outline.bezierCurveTo(cx+rx*1.03,cy+ry*.34,cx+rx*.80,cy+ry*.69,cx+rx*.54,cy+ry*.70);
-      outline.bezierCurveTo(cx+rx*.43,cy+ry*.98,cx+rx*.13,cy+ry*.91,cx,cy+ry*.78);
-      outline.bezierCurveTo(cx-rx*.13,cy+ry*.91,cx-rx*.43,cy+ry*.98,cx-rx*.54,cy+ry*.70);
-      outline.bezierCurveTo(cx-rx*.80,cy+ry*.69,cx-rx*1.03,cy+ry*.34,cx-rx*.88,cy+ry*.02);
-      outline.bezierCurveTo(cx-rx*1.02,cy-ry*.22,cx-rx*.98,cy-ry*.60,cx-rx*.63,cy-ry*.68);
-      outline.bezierCurveTo(cx-rx*.54,cy-ry*.98,cx-rx*.16,cy-ry*1.04,cx,cy-ry*.82);
+      outline.moveTo(cx,cy-ry*.76);
+      outline.bezierCurveTo(cx+rx*.13,cy-ry*1.02,cx+rx*.57,cy-ry*1.03,cx+rx*.70,cy-ry*.68);
+      outline.bezierCurveTo(cx+rx*.98,cy-ry*.58,cx+rx*1.06,cy-ry*.20,cx+rx*.91,cy+ry*.08);
+      outline.bezierCurveTo(cx+rx*1.02,cy+ry*.40,cx+rx*.77,cy+ry*.83,cx+rx*.46,cy+ry*.78);
+      outline.bezierCurveTo(cx+rx*.32,cy+ry*1.00,cx+rx*.10,cy+ry*.94,cx,cy+ry*.82);
+      outline.bezierCurveTo(cx-rx*.10,cy+ry*.94,cx-rx*.32,cy+ry*1.00,cx-rx*.46,cy+ry*.78);
+      outline.bezierCurveTo(cx-rx*.77,cy+ry*.83,cx-rx*1.02,cy+ry*.40,cx-rx*.91,cy+ry*.08);
+      outline.bezierCurveTo(cx-rx*1.06,cy-ry*.20,cx-rx*.98,cy-ry*.58,cx-rx*.70,cy-ry*.68);
+      outline.bezierCurveTo(cx-rx*.57,cy-ry*1.03,cx-rx*.13,cy-ry*1.02,cx,cy-ry*.76);
       outline.closePath();
 
       if(size!==lastSize){
