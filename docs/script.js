@@ -12,7 +12,7 @@ const projects = [
     ],
     tags: ["Python", "AI agent", "Gemini function calling", "FastAPI"],
     links: [
-      { label: "Try Upcode live ↗", url: "https://first-agent.ethiodeploy.app/" },
+      { label: "Try Upcode live ↗", url: "https://ckkoranteng16-spec.github.io/first-agent/" },
       { label: "View source code ↗", url: "https://github.com/ckkoranteng16-spec/first-agent" }
     ],
     glow: "rgba(255,212,121,.18)"
