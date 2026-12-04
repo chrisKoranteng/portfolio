@@ -254,7 +254,7 @@ if (!reduceMotion && finePointer) {
     setupCanvas(brainCanvas, (ctx,width,height,frame,still) => {
       const size=Math.round(width)+"x"+Math.round(height);
       const cx=width*.5, cy=height*.51;
-      const rx=Math.min(width*.43,height*.43), ry=Math.min(height*.43,width*.43);
+      const rx=Math.min(width*.46,height*.52), ry=Math.min(height*.44,width*.39);
       const outline=new Path2D();
       outline.moveTo(cx,cy-ry*.82);
       outline.bezierCurveTo(cx+rx*.16,cy-ry*1.04,cx+rx*.54,cy-ry*.98,cx+rx*.63,cy-ry*.68);
