@@ -524,3 +524,12 @@ a:focus-visible, button:focus-visible { outline-color: #FFD76A; }
   background: linear-gradient(90deg, #D8C69A, #FFD76A);
   box-shadow: 0 0 12px rgba(255,215,106,.55);
 }
+
+
+/* Simplified hero: text-led layout without the neural-brain artwork. */
+.hero-grid { grid-template-columns: minmax(0, 1fr); }
+.hero-copy { max-width: 780px; }
+.hero { min-height: 620px; }
+@media (max-width: 700px) {
+  .hero { min-height: auto; }
+}
