@@ -437,3 +437,90 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 }
 .project-tags { margin-top: 22px; }
 .project-footer { padding-top: 26px; }
+
+
+/* Chocolate brown + champagne gold theme */
+:root {
+  color-scheme: dark;
+  --bg: #2B1B14;
+  --surface: #3A271E;
+  --surface-2: #503426;
+  --text: #F5EBDD;
+  --muted: #C7B99F;
+  --faint: #A18D73;
+  --cyan: #D8C69A;
+  --violet: #E8D7A8;
+  --line: rgba(232, 215, 168, .18);
+  --gold-glow: rgba(255, 215, 106, .2);
+  --gold-edge: rgba(232, 215, 168, .42);
+}
+body { background: var(--bg); color: var(--text); }
+.site-header { background: rgba(43, 27, 20, .9); }
+.nav-links { background-color: transparent; }
+.nav-links a:hover, .nav-links a.active,
+.project-footer a:hover, .contact-socials a:hover { color: var(--violet); }
+.nav-links .nav-contact { border-color: rgba(232,215,168,.3); }
+.hero {
+  background:
+    radial-gradient(ellipse at 76% 35%, rgba(255,215,106,.13), transparent 34%),
+    radial-gradient(ellipse at 13% 76%, rgba(216,198,154,.09), transparent 30%),
+    linear-gradient(115deg, rgba(232,215,168,.035), transparent 42%);
+}
+.hero h1 span, .section-intro h2 span, .contact h2 span {
+  background: linear-gradient(100deg, #D8C69A, #E8D7A8 62%, #FFD76A);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.button-primary {
+  color: #2B1B14;
+  background: #D8C69A;
+  border-color: #D8C69A;
+  box-shadow: 0 5px 22px rgba(255,215,106,.13);
+}
+.button-primary:hover { color: #FFD76A; background: transparent; }
+.button-quiet:hover { border-color: var(--violet); color: var(--violet); }
+.availability-dot { background: #FFD76A; box-shadow: 0 0 13px rgba(255,215,106,.72); }
+.hero-visual, .contact {
+  background: radial-gradient(ellipse at center, rgba(255,215,106,.065), transparent 66%);
+}
+.visual-core {
+  background: linear-gradient(145deg, rgba(80,52,38,.96), rgba(43,27,20,.98));
+  border-color: rgba(255,215,106,.5);
+  box-shadow: 0 0 65px rgba(255,215,106,.12), inset 0 0 35px rgba(232,215,168,.09);
+}
+.visual-core i { background: #FFD76A; box-shadow: 0 0 16px #FFD76A; }
+.focus-panel, .toolkit-card, .project-card {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.035), transparent 45%),
+    rgba(58,39,30,.94);
+  border-color: rgba(232,215,168,.16);
+}
+.focus-panel { background-color: rgba(58,39,30,.94); }
+.project-card { background-color: #2B1B14; }
+.project-card:hover, .toolkit-card:hover, .toolkit-card[open] {
+  background-color: #503426;
+  border-color: rgba(255,215,106,.42);
+}
+.skill-tile {
+  background: rgba(43,27,20,.72);
+  border-color: rgba(232,215,168,.13);
+}
+.skill-tile:hover { background: rgba(80,52,38,.85); border-color: rgba(255,215,106,.4); }
+.project-tags span {
+  color: #E4D6BC;
+  background: #503426;
+  border-color: rgba(232,215,168,.12);
+}
+.project-card::after {
+  background: radial-gradient(260px circle at var(--pointer-x, 50%) var(--pointer-y, 50%), rgba(255,215,106,.12), transparent 70%);
+}
+.site-footer { background: #24160F; }
+.nav-links { background-color: transparent; }
+@media (max-width: 700px) {
+  .nav-links { background: rgba(43,27,20,.98); }
+}
+a:focus-visible, button:focus-visible { outline-color: #FFD76A; }
+.scroll-progress span {
+  background: linear-gradient(90deg, #D8C69A, #FFD76A);
+  box-shadow: 0 0 12px rgba(255,215,106,.55);
+}
