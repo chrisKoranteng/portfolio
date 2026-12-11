@@ -21,7 +21,7 @@
       document.documentElement.dataset.theme = "light";
     }
   </script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261211-fix1">
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
@@ -163,6 +163,32 @@
       <div class="container footer-inner"><a class="footer-brand" href="#home">CBK<span>.</span></a><p>Designed around curiosity. Built with intention.</p><p>© <span id="current-year"></span> Chris Bram Koranteng</p></div>
     </footer>
   </div>
-  <script src="script.js"></script>
+  <script>
+    // Keep the theme switch working even if the optional site script fails to load.
+    (() => {
+      const root = document.documentElement;
+      const toggle = document.getElementById("theme-toggle");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (!toggle) return;
+      const applyTheme = (theme, remember) => {
+        const light = theme === "light";
+        root.dataset.theme = light ? "light" : "dark";
+        toggle.innerHTML = light ? '☾ <span>Dark mode</span>' : '☀ <span>Light mode</span>';
+        toggle.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+        toggle.setAttribute("aria-pressed", String(light));
+        if (themeColor) themeColor.setAttribute("content", light ? "#F7F1E6" : "#2B1B14");
+        if (remember) {
+          try { localStorage.setItem("cbk-theme", light ? "light" : "dark"); } catch (_) {}
+        }
+      };
+      let saved = "light";
+      try { saved = localStorage.getItem("cbk-theme") || "light"; } catch (_) {}
+      applyTheme(saved, false);
+      toggle.addEventListener("click", () => {
+        applyTheme(root.dataset.theme === "light" ? "dark" : "light", true);
+      });
+    })();
+  </script>
+  <script src="script.js?v=20261211-fix1"></script>
 </body>
 </html>
