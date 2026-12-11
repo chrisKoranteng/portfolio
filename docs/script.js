@@ -39,20 +39,39 @@
     });
   }
 
-  // Reveal effects. Content is visible by default in CSS, so this is progressive enhancement.
+  // Scroll reveals: animate once as each element enters the viewport.
   const revealElements = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && revealElements.length) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    revealElements.forEach((element) => element.classList.add("is-visible"));
+  } else if (revealElements.length) {
+    // Stagger direct sibling cards/items without delaying unrelated sections.
+    const groups = new Map();
+    revealElements.forEach((element) => {
+      const parent = element.parentElement;
+      if (!groups.has(parent)) groups.set(parent, []);
+      groups.get(parent).push(element);
+    });
+
+    groups.forEach((items) => {
+      items.forEach((element, index) => {
+        element.style.setProperty("--reveal-delay", Math.min(index * 90, 270) + "ms");
+      });
+    });
+
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add("is-visible");
         observer.unobserve(entry.target);
       });
-    }, { threshold: 0.12 });
+    }, {
+      threshold: 0.14,
+      rootMargin: "0px 0px -6% 0px"
+    });
 
     revealElements.forEach((element) => revealObserver.observe(element));
-  } else {
-    revealElements.forEach((element) => element.classList.add("is-visible"));
   }
 
   // Highlight the navigation link for the section currently in view.
