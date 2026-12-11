@@ -12,6 +12,13 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     try {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("reveal-enabled");
+      }
+    } catch (_) {}
+  </script>
+  <script>
+    try {
       if (localStorage.getItem("cbk-theme") !== "dark") {
         document.documentElement.dataset.theme = "light";
       } else {
@@ -21,7 +28,7 @@
       document.documentElement.dataset.theme = "light";
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=20261211-projects-fix2">
+  <link rel="stylesheet" href="style.css?v=20261211-reveal-fix1">
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
