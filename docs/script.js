@@ -123,30 +123,7 @@ if (grid) {
 const year = document.getElementById("current-year");
 if (year) year.textContent = new Date().getFullYear();
 
-// Accessible theme switch with a remembered preference.
-(() => {
-  const root = document.documentElement;
-  const toggle = document.getElementById("theme-toggle");
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (!toggle) return;
-
-  function applyTheme(theme, remember) {
-    const isLight = theme === "light";
-    root.dataset.theme = isLight ? "light" : "dark";
-    toggle.innerHTML = isLight ? '☾ <span>Dark mode</span>' : '☀ <span>Light mode</span>';
-    toggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
-    toggle.setAttribute("aria-pressed", String(isLight));
-    if (themeColor) themeColor.setAttribute("content", isLight ? "#F7F1E6" : "#2B1B14");
-    if (remember) {
-      try { localStorage.setItem("cbk-theme", isLight ? "light" : "dark"); } catch (_) {}
-    }
-  }
-
-  applyTheme(root.dataset.theme === "light" ? "light" : "dark", false);
-  toggle.addEventListener("click", () => {
-    applyTheme(root.dataset.theme === "light" ? "dark" : "light", true);
-  });
-})();
+// Theme control is initialised independently in index.html.
 
 const menuToggle = document.getElementById("menu-toggle");
 const navLinks = document.getElementById("nav-links");
