@@ -33,6 +33,23 @@ const projects = [
       { label: "Explore notebook & source ↗", url: "https://github.com/ckkoranteng16-spec/Telco-Churn-Project" }
     ],
     glow: "rgba(245,185,66,.16)"
+  },
+  {
+    index: "03",
+    category: "LEARNING ARCHIVE",
+    title: "2026 — Learning & Building",
+    status: "Ongoing archive",
+    description: "A record of my coding practice, coursework and experiments across Python, C++, Java, web development, AI and machine learning.",
+    caseStudy: [
+      { label: "What's included", text: "Programming exercises, Python Gists, coursework practice and selected projects." },
+      { label: "Why I keep it", text: "To document what I'm learning, keep track of the work I complete and show how my skills develop over time." },
+      { label: "What to expect", text: "An evolving collection that grows as I work through new topics and build more projects." }
+    ],
+    tags: ["Python", "C++", "Java", "AI & ML", "Coursework"],
+    links: [
+      { label: "Explore the 2026 archive ↗", url: "https://github.com/chrisKoranteng/26Summary" }
+    ],
+    glow: "rgba(196,151,91,.18)"
   }
 ];
 
@@ -218,7 +235,7 @@ if (!reduceMotion && finePointer) {
     card.addEventListener("pointerleave", () => {
       card.style.transform = "";
     });
-  });
+  }
 }
 
 
