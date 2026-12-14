@@ -4,12 +4,13 @@ export function HeroScene({onReveal=()=>{}}){
  const ref=useRef(null),revealRef=useRef(onReveal);revealRef.current=onReveal;
  useEffect(()=>{
   const host=ref.current;if(!host)return;
-  let cancelled=false,disposeScene=null;
+  let cancelled=false,disposeScene=null,readySent=false;
+  const signalReady=()=>{if(readySent)return;readySent=true;window.__cbkSceneReady=true;window.dispatchEvent(new Event("cbk-scene-ready"))};
   (async()=>{
   let THREE;
   try{THREE=await import("https://esm.sh/three@0.170.0");}
   catch(error){
-   if(!cancelled){host.classList.add("scene-fallback");host.setAttribute("data-scene-error","module-load");host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';}
+   if(!cancelled){host.classList.add("scene-fallback");host.setAttribute("data-scene-error","module-load");host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';signalReady();}
    return;
   }
   if(cancelled)return;
@@ -17,7 +18,7 @@ export function HeroScene({onReveal=()=>{}}){
   const small=matchMedia("(max-width: 700px)").matches;
   let renderer;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:!small,powerPreference:"high-performance"})}
-  catch(e){host.classList.add("scene-fallback");return}
+  catch(e){host.classList.add("scene-fallback");host.setAttribute("data-scene-error","webgl-unavailable");host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';signalReady();return;}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.1:1.5));
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   const scene=new THREE.Scene();
@@ -110,7 +111,7 @@ export function HeroScene({onReveal=()=>{}}){
     orb.rotation.y*=.992;
     if(p>=1){entering=false;revealed=true;host.classList.remove("is-entering");host.classList.add("is-revealed");revealRef.current(true)}
    }else if(revealed){camera.position.z=1.05;camera.lookAt(0,0,0)}
-   renderer.render(scene,camera);frame++;
+   renderer.render(scene,camera);if(!readySent)signalReady();frame++;
   };
   const loop=()=>{if(document.hidden||!visible){raf=0;return}render(performance.now());raf=requestAnimationFrame(loop)};
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!document.hidden&&!raf)loop();else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
