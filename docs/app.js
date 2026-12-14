@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from "react";
 import{createRoot}from"react-dom/client";
-import{HeroScene}from"./scene.js?v=neural-network-1";
+import{HeroScene}from"./scene.js?v=interactive-network-2";
 const h=React.createElement;
 const fallbackProjects=[
 {id:"upcode",category:"AI APPLICATION",status:"Live project",title:"Upcode",description:"A hobbyist AI assistant connecting a conversational interface to Python utilities through Gemini function calling and a FastAPI backend.",challenge:"Build an assistant that does more than generate text by connecting natural-language requests to useful application functions.",approach:"Integrated Gemini function calling with a FastAPI backend and Python utilities, then built an installable web interface.",result:"AI tool integration, API design and turning an AI experiment into a usable application.",tags:["Python","AI agent","Gemini function calling","FastAPI"],links:[{label:"Try Upcode live",url:"https://chrisKoranteng.github.io/first-agent/"},{label:"View source code",url:"https://github.com/chrisKoranteng/first-agent"}]},
