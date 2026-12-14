@@ -291,3 +291,10 @@ html[data-theme=dark] .site-loader{background:#09162b;color:#e7edf7}
 .site-loader.is-exiting{visibility:visible!important;opacity:1!important;pointer-events:none}
 .site-loader.is-exiting:before,.site-loader.is-exiting:after{transition-duration:1.05s}
 .scene-host.scene-fallback:before{content:none}
+
+/* Keep the keyboard and pointer interaction available in the CSS fallback. */
+.scene-host.scene-fallback{cursor:pointer;outline-offset:6px}
+.scene-host.scene-fallback.is-fallback-revealed .orb-fallback:before{opacity:.35;transform:scale(1.16)}
+.scene-host.scene-fallback.is-fallback-revealed .orb-fallback:after{opacity:.3}
+.scene-host.scene-fallback.is-fallback-revealed .orb-fallback-core{transform:scale(1.16);filter:brightness(1.18)}
+@media(prefers-reduced-motion:reduce){.scene-host.scene-fallback .orb-fallback:before,.scene-host.scene-fallback .orb-fallback:after,.scene-host.scene-fallback .orb-fallback-core{animation:none}}
