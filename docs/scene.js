@@ -1,7 +1,7 @@
 import React,{useEffect,useRef}from"react";
 import*as THREE from"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
-export function HeroScene(){
+export function HeroScene({onNodeSelect=()=>{}}){
  const ref=useRef(null);
  useEffect(()=>{
   const host=ref.current;if(!host)return;
@@ -27,6 +27,8 @@ export function HeroScene(){
   const layerCounts=small?[3,4,4,3]:[4,6,6,4];
   const layerX=[-2.45,-.82,.82,2.45];
   const nodePositions=[];
+  const interactiveNodes=[];
+  let activeNode=null;
   const nodeGeometry=new THREE.SphereGeometry(1,small?14:20,small?12:16);
   const nodeMaterials=[
    new THREE.MeshPhysicalMaterial({color:0xd4a85e,emissive:0x69451b,emissiveIntensity:.52,metalness:.82,roughness:.22,clearcoat:1}),
@@ -41,8 +43,8 @@ export function HeroScene(){
     const position=new THREE.Vector3(layerX[layer],y,z);
     const radius=(layer===1||layer===2)?.135:.155;
     const node=new THREE.Mesh(nodeGeometry,nodeMaterials[(layer+i)%nodeMaterials.length]);
-    node.position.copy(position);node.scale.setScalar(radius);node.userData.phase=(layer*count+i)*.73;
-    network.add(node);layerNodes.push({mesh:node,position});
+    node.position.copy(position);node.scale.setScalar(radius);node.userData.phase=(layer*count+i)*.73;node.userData.layer=layer;node.userData.index=i;
+    network.add(node);layerNodes.push({mesh:node,position});interactiveNodes.push(node);
    }
    nodePositions.push(layerNodes);
   });
@@ -94,6 +96,24 @@ export function HeroScene(){
 
   host.appendChild(renderer.domElement);renderer.domElement.className="scene-canvas";
   const pointer={x:0,y:0},target={x:0,y:0};
+  const raycaster=new THREE.Raycaster();
+  const pointerNdc=new THREE.Vector2();
+  const pickNode=e=>{
+   const rect=renderer.domElement.getBoundingClientRect();
+   pointerNdc.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+   raycaster.setFromCamera(pointerNdc,camera);
+   const hit=raycaster.intersectObjects(interactiveNodes,false)[0];
+   if(hit){activeNode=hit.object;onNodeSelect({layer:activeNode.userData.layer,index:activeNode.userData.index});}
+  };
+  const hoverNode=e=>{
+   if(e.pointerType==="touch")return;
+   const rect=renderer.domElement.getBoundingClientRect();
+   pointerNdc.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+   raycaster.setFromCamera(pointerNdc,camera);
+   renderer.domElement.style.cursor=raycaster.intersectObjects(interactiveNodes,false).length?"pointer":"grab";
+  };
+  renderer.domElement.addEventListener("pointerdown",pickNode);
+  renderer.domElement.addEventListener("pointermove",hoverNode);
   let scrollTarget=0,scrollCurrent=0,frame=0,raf=0,visible=true;
   const move=e=>{const r=host.getBoundingClientRect();target.x=(e.clientX-r.left)/r.width-.5;target.y=(e.clientY-r.top)/r.height-.5};
   const leave=()=>{target.x=0;target.y=0};
@@ -112,8 +132,9 @@ export function HeroScene(){
    network.rotation.y=(reduced?0:Math.sin(frame*.003)*.025)-scrollCurrent*.2;
    const breathe=1+Math.sin(frame*.018)*.009;
    network.scale.setScalar(breathe);
-   nodePositions.flat().forEach(({mesh},i)=>{
-    if(!reduced){const pulse=1+Math.sin(frame*.035+mesh.userData.phase)*.055;mesh.scale.setScalar((i%5===0?.16:.14)*pulse)}
+   nodePositions.flat().forEach(({mesh})=>{
+    if(!reduced){const pulse=1+Math.sin(frame*.035+mesh.userData.phase)*.055;const base=mesh.userData.layer===1||mesh.userData.layer===2?.135:.155;mesh.scale.setScalar(base*pulse*(mesh===activeNode?1.72:1))}
+    if(mesh.material.emissiveIntensity!==undefined)mesh.material.emissiveIntensity=mesh===activeNode?1.35:.48;
    });
    paths.forEach(({mesh,start,end,phase})=>{
     const t=reduced?.5:(frame*.008+phase)%1;
@@ -131,10 +152,10 @@ export function HeroScene(){
   observer.observe(host);document.addEventListener("visibilitychange",visibility);
   if(reduced)render();else loop();
   return()=>{
-   cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("scroll",onScroll);ro.disconnect();host.removeEventListener("pointermove",move);host.removeEventListener("pointerleave",leave);
+   renderer.domElement.removeEventListener("pointerdown",pickNode);renderer.domElement.removeEventListener("pointermove",hoverNode);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("scroll",onScroll);ro.disconnect();host.removeEventListener("pointermove",move);host.removeEventListener("pointerleave",leave);
    renderer.dispose();edgeGeometry.dispose();nodeGeometry.dispose();signalGeometry.dispose();dustGeometry.dispose();
    nodeMaterials.forEach(m=>m.dispose());edgeMaterial.dispose();signalMaterial.dispose();dust.material.dispose();host.replaceChildren();
   };
  },[]);
- return React.createElement("div",{ref,className:"scene-host",role:"img","aria-label":"A three-dimensional neural network with layered gold neurons, connected pathways and moving signal pulses"});
+ return React.createElement("div",{ref,className:"scene-host",role:"group","aria-label":"Interactive three-dimensional neural network. Select a glowing neuron to explore its layer."});
 }
