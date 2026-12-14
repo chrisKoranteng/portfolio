@@ -38,7 +38,7 @@ Set `GITHUB_CLIENT_SECRET` as a Worker secret, not a plain variable. Bind the KV
 
 ## 3. Connect the dashboard
 
-Edit `docs/admin/admin.js` and set `API_URL` to the deployed Worker origin, for example `https://your-worker.workers.dev` (no trailing slash). Commit and deploy the Pages site.
+Edit `docs/admin/config.js` and set `window.CMS_API_URL` to the deployed Worker origin, for example `https://your-worker.workers.dev` (no trailing slash). Commit and deploy the Pages site.
 
 Open `/portfolio/admin/`, choose **Connect publishing**, and sign in with the authorised GitHub account. The browser receives a short-lived session token in the URL fragment; the dashboard keeps it in session memory and removes it from the address bar.
 
