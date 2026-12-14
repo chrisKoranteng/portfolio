@@ -165,3 +165,42 @@ html[data-theme=dark] .network-name-reveal strong{color:#f1e7d7;text-shadow:0 0 
 @keyframes networkNameIn{0%{opacity:0;transform:scale(.88);filter:blur(14px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
 @media(max-width:700px){.network-explore-hint{bottom:8px;font-size:.49rem}.network-name-reveal{inset:8% 2%}.network-name-reveal strong{font-size:clamp(2.2rem,10vw,3.2rem)}}
 @media(prefers-reduced-motion:reduce){.network-name-reveal{animation:none}}
+
+
+/* AI/ML identity system + real page routing */
+:root{color-scheme:light;--paper:#f4f7fc;--paper-deep:#e8eef8;--ink:#101a31;--muted:#53627d;--soft:#8290a8;--gold:#7166dc;--accent:#16b9d6;--line:rgba(26,49,86,.15);--dark:#101a31;--signal:#16b9d6;--violet:#7668e8}
+body{background:var(--paper);color:var(--ink)}
+.header{background:rgba(244,247,252,.84);border-color:rgba(39,72,119,.16)}
+.wordmark i,.eyebrow,.project-type,.case-note small,.principle-number,.toolkit-row small{color:var(--accent)}
+.progress-track span{background:linear-gradient(90deg,#16b9d6,#7668e8,#d2b46e)}
+.hero-visual:before{background:radial-gradient(circle,rgba(22,185,214,.2),rgba(118,104,232,.1) 43%,transparent 72%)}
+.floating-label{border-color:rgba(22,185,214,.28);color:#28627b;background:rgba(245,250,255,.78)}
+.button-dark{background:#111d38;border-color:#111d38;box-shadow:0 14px 36px rgba(18,36,72,.17)}
+.button-dark:hover{color:#111d38}
+.intro-section,.approach-section{background:linear-gradient(135deg,#e9f0fa,#e8edf8 58%,#eef0fb)}
+.project-card{background:linear-gradient(145deg,#fbfdff,#eaf0f9);border-color:rgba(44,76,128,.15)}
+.project-card:hover{border-color:rgba(22,185,214,.48);box-shadow:0 26px 55px rgba(31,62,108,.12)}
+.project-tags span,.toolkit-row span{background:#e2edf7;color:#31516f}
+.project-links a{color:#32728e}
+.contact-section{background:radial-gradient(ellipse at 50% 0%,#1d3158,#101a31 65%);color:#f3f7ff}
+.contact-section:before{border-color:rgba(22,185,214,.16);box-shadow:0 0 0 60px rgba(22,185,214,.035),0 0 0 120px rgba(118,104,232,.025)}
+.scene-host:focus-visible,.theme-button:focus-visible,.menu-button:focus-visible,.nav a:focus-visible,.button:focus-visible,.case-toggle:focus-visible,.project-links a:focus-visible,.network-name-reveal button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.nav-links a.active{color:var(--accent)}.nav-links a[aria-current=page]:after{content:"";display:block;height:2px;margin-top:5px;background:linear-gradient(90deg,var(--accent),var(--violet))}
+section[data-page][hidden]{display:none!important}
+section[data-page].is-active-page{display:block;animation:pageArrive .62s cubic-bezier(.2,.75,.2,1) both;will-change:opacity,transform,filter}
+@keyframes pageArrive{from{opacity:0;transform:translate3d(0,20px,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+.header .nav-links a{transition:color .25s ease,opacity .25s ease}
+.skip-link:focus{z-index:200}
+@media(max-width:700px){.nav-right{background:rgba(244,247,252,.97);border-color:var(--line)}.nav-links a[aria-current=page]:after{display:none}}
+html[data-theme=dark]{color-scheme:dark;--paper:#0b1223;--paper-deep:#101c32;--ink:#e8f0ff;--muted:#a6b4cc;--soft:#7889a7;--gold:#8d83f1;--accent:#28c8e5;--line:rgba(154,185,230,.16);--dark:#070d1b;--signal:#28c8e5;--violet:#9a8cff}
+html[data-theme=dark] body{background:var(--paper);color:var(--ink)}
+html[data-theme=dark] .header{background:rgba(11,18,35,.86);border-color:var(--line)}
+html[data-theme=dark] .intro-section,html[data-theme=dark] .approach-section{background:linear-gradient(135deg,#101c32,#111a30 60%,#17172f)}
+html[data-theme=dark] .project-card{background:linear-gradient(145deg,#14223b,#101a30);border-color:var(--line)}
+html[data-theme=dark] .project-tags span,html[data-theme=dark] .toolkit-row span{background:#1b2d49;color:#c5d8f0}
+html[data-theme=dark] .contact-section{background:radial-gradient(ellipse at 50% 0%,#1b2c52,#070d1b 70%)}
+html[data-theme=dark] .floating-label{background:rgba(12,23,43,.8);border-color:rgba(40,200,229,.3);color:#9bd9e8}
+html[data-theme=dark] .button-dark{background:#e7f2ff;color:#101a31;border-color:#e7f2ff}
+html[data-theme=dark] .button-dark:hover{background:transparent;color:#e7f2ff}
+html[data-theme=dark] .network-explore-hint,html[data-theme=dark] .network-name-reveal button{background:rgba(11,18,35,.86);border-color:rgba(40,200,229,.4);color:#d9efff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}section[data-page].is-active-page{animation:none;will-change:auto}*{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
