@@ -157,7 +157,7 @@
         const profile = content.profile;
         const heroName = document.querySelector(".hero-name");
         if (heroName && profile.name) {
-          const parts = profile.name.trim().split(/\\s+/);
+          const parts = profile.name.trim().split(/\s+/);
           heroName.replaceChildren(document.createTextNode(parts.slice(0, -1).join(" ") + " "));
           const emphasis = document.createElement("span");
           emphasis.textContent = parts.slice(-1).join("");
