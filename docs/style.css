@@ -884,3 +884,28 @@ html[data-theme="dark"] .scroll-progress span { background:linear-gradient(90deg
 @media(max-width:700px) {
  html[data-theme="dark"] .nav-links { background:rgba(16,13,11,.98); }
 }
+
+
+/* Real-time WebGL sculpture mounted in the public hero. */
+.hero-art { overflow:visible; }
+.hero-3d-canvas {
+  position:absolute; inset:0; width:100%; height:100%;
+  display:block; z-index:1; opacity:0;
+  transition:opacity 900ms cubic-bezier(.2,.7,.2,1);
+  pointer-events:none;
+}
+.hero-art.scene-ready .hero-3d-canvas { opacity:1; }
+.hero-art.scene-ready .orbit,
+.hero-art.scene-ready .core-node { opacity:0; visibility:hidden; }
+.hero-art-top,.hero-art-bottom,.orbit-label { z-index:3; }
+.hero-art.scene-ready .orbit-label { border-color:rgba(177,138,74,.22); }
+.hero-art.scene-ready .label-ai { top:22%; left:5%; }
+.hero-art.scene-ready .label-code { top:57%; right:0; }
+.hero-art.scene-ready .label-systems { bottom:16%; left:13%; }
+html[data-theme="dark"] .hero-3d-canvas { filter:brightness(1.12) saturate(.9); }
+@media(max-width:700px) {
+  .hero-art.scene-ready .hero-3d-canvas { opacity:.96; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hero-3d-canvas { transition:none; }
+}
