@@ -112,6 +112,8 @@ export function HeroScene({onNodeSelect=()=>{}}){
    raycaster.setFromCamera(pointerNdc,camera);
    renderer.domElement.style.cursor=raycaster.intersectObjects(interactiveNodes,false).length?"pointer":"grab";
   };
+  const syncSelection=e=>{const d=e.detail||{};activeNode=interactiveNodes.find(n=>n.userData.layer===d.layer&&n.userData.index===d.index)||null;};
+  window.addEventListener("cbk-network-select",syncSelection);
   renderer.domElement.addEventListener("pointerdown",pickNode);
   renderer.domElement.addEventListener("pointermove",hoverNode);
   let scrollTarget=0,scrollCurrent=0,frame=0,raf=0,visible=true;
@@ -152,7 +154,7 @@ export function HeroScene({onNodeSelect=()=>{}}){
   observer.observe(host);document.addEventListener("visibilitychange",visibility);
   if(reduced)render();else loop();
   return()=>{
-   renderer.domElement.removeEventListener("pointerdown",pickNode);renderer.domElement.removeEventListener("pointermove",hoverNode);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("scroll",onScroll);ro.disconnect();host.removeEventListener("pointermove",move);host.removeEventListener("pointerleave",leave);
+   window.removeEventListener("cbk-network-select",syncSelection);renderer.domElement.removeEventListener("pointerdown",pickNode);renderer.domElement.removeEventListener("pointermove",hoverNode);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("scroll",onScroll);ro.disconnect();host.removeEventListener("pointermove",move);host.removeEventListener("pointerleave",leave);
    renderer.dispose();edgeGeometry.dispose();nodeGeometry.dispose();signalGeometry.dispose();dustGeometry.dispose();
    nodeMaterials.forEach(m=>m.dispose());edgeMaterial.dispose();signalMaterial.dispose();dust.material.dispose();host.replaceChildren();
   };
