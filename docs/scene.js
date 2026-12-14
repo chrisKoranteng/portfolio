@@ -6,19 +6,45 @@ export function HeroScene({onReveal=()=>{}}){
   const host=ref.current;if(!host)return;
   let cancelled=false,disposeScene=null,readySent=false;
   const signalReady=()=>{if(readySent)return;readySent=true;window.__cbkSceneReady=true;window.dispatchEvent(new Event("cbk-scene-ready"))};
+  const showFallback=(reason)=>{
+   if(cancelled)return;
+   host.classList.add("scene-fallback");
+   host.setAttribute("data-scene-error",reason);
+   host.setAttribute("aria-label","Enter the neural network");
+   host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';
+   const activate=event=>{
+    if(event.type==="keydown"&&event.key!=="Enter"&&event.key!==" ")return;
+    if(event.type==="keydown")event.preventDefault();
+    if(host.classList.contains("is-fallback-revealed"))return;
+    host.classList.add("is-fallback-revealed");
+    host.setAttribute("aria-pressed","true");
+    revealRef.current(true);
+   };
+   const reset=()=>{
+    host.classList.remove("is-fallback-revealed");
+    host.setAttribute("aria-pressed","false");
+    revealRef.current(false);
+   };
+   host.addEventListener("click",activate);
+   host.addEventListener("keydown",activate);
+   window.addEventListener("cbk-network-reset",reset);
+   disposeScene=()=>{
+    host.removeEventListener("click",activate);
+    host.removeEventListener("keydown",activate);
+    window.removeEventListener("cbk-network-reset",reset);
+   };
+   signalReady();
+  };
   (async()=>{
   let THREE;
   try{THREE=await import("https://esm.sh/three@0.170.0");}
-  catch(error){
-   if(!cancelled){host.classList.add("scene-fallback");host.setAttribute("data-scene-error","module-load");host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';signalReady();}
-   return;
-  }
+  catch(error){showFallback("module-load");return;}
   if(cancelled)return;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small=matchMedia("(max-width: 700px)").matches;
   let renderer;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:!small,powerPreference:"high-performance"})}
-  catch(e){host.classList.add("scene-fallback");host.setAttribute("data-scene-error","webgl-unavailable");host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';signalReady();return;}
+  catch(e){showFallback("webgl-unavailable");return;}
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.1:1.5));
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   const scene=new THREE.Scene();
@@ -121,5 +147,5 @@ export function HeroScene({onReveal=()=>{}}){
   })();
   return()=>{cancelled=true;disposeScene?.();host.replaceChildren()};
  },[]);
- return React.createElement("div",{ref,className:"scene-host",role:"button",tabIndex:0,"aria-label":"Enter the three-dimensional neural orb"});
+ return React.createElement("div",{ref,className:"scene-host",role:"button",tabIndex:0,"aria-label":"Enter the three-dimensional neural orb","aria-pressed":false});
 }
