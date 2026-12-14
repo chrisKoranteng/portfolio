@@ -146,3 +146,22 @@ html[data-theme=dark] .network-explore-hint:hover{background:var(--gold);color:#
 @keyframes walkthroughIn{from{opacity:0;transform:translate(12px,-48%)}to{opacity:1;transform:translate(0,-50%)}}
 @media(max-width:700px){.network-walkthrough{top:auto;right:10px;bottom:52px;transform:none;width:min(290px,calc(100% - 20px));padding:16px}.network-walkthrough h3{font-size:1.4rem}.network-walkthrough p{font-size:.7rem}.network-explore-hint{bottom:9px}.walkthrough-step{margin-top:16px}@keyframes walkthroughIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){.network-walkthrough{animation:none}}
+
+
+/* Neural orb: enter the network */
+.scene-host{position:relative;cursor:grab;touch-action:pan-y}
+.scene-host.is-entering,.scene-host.is-revealed{cursor:default}
+.scene-host.is-entering .scene-canvas{filter:brightness(1.18) saturate(1.15)}
+.network-explore-hint{position:absolute;z-index:5;left:50%;bottom:13px;transform:translateX(-50%);white-space:nowrap;padding:10px 15px;border:1px solid color-mix(in srgb,var(--gold) 58%,var(--line));background:color-mix(in srgb,var(--paper) 82%,transparent);backdrop-filter:blur(14px);color:var(--ink);font:500 .55rem var(--mono);letter-spacing:.13em;pointer-events:none;transition:opacity .3s}
+.hero-visual:has(.network-name-reveal) .network-explore-hint{opacity:0}
+.network-name-reveal{position:absolute;z-index:9;inset:12% 4% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;animation:networkNameIn 1.15s cubic-bezier(.16,.8,.2,1) both}
+.network-name-reveal>span{font:500 .58rem var(--mono);letter-spacing:.24em;color:var(--gold);margin-bottom:17px}
+.network-name-reveal strong{font:500 clamp(2.2rem,5vw,4.5rem)/.92 var(--serif);letter-spacing:-.055em;color:var(--ink);text-shadow:0 4px 35px color-mix(in srgb,var(--gold) 22%,transparent)}
+.network-name-reveal em{font-style:italic;color:var(--accent)}
+.network-name-reveal button{pointer-events:auto;margin-top:27px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--gold) 65%,var(--line));background:color-mix(in srgb,var(--paper) 82%,transparent);color:var(--ink);font:500 .52rem var(--mono);letter-spacing:.12em;cursor:pointer;backdrop-filter:blur(12px)}
+.network-name-reveal button:hover{background:var(--dark);color:var(--paper)}
+html[data-theme=dark] .network-explore-hint,html[data-theme=dark] .network-name-reveal button{background:rgba(17,22,19,.82);border-color:rgba(215,180,119,.42);color:#eadcc4}
+html[data-theme=dark] .network-name-reveal strong{color:#f1e7d7;text-shadow:0 0 45px rgba(212,165,44,.28)}
+@keyframes networkNameIn{0%{opacity:0;transform:scale(.88);filter:blur(14px)}55%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@media(max-width:700px){.network-explore-hint{bottom:8px;font-size:.49rem}.network-name-reveal{inset:8% 2%}.network-name-reveal strong{font-size:clamp(2.2rem,10vw,3.2rem)}}
+@media(prefers-reduced-motion:reduce){.network-name-reveal{animation:none}}
