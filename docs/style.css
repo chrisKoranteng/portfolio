@@ -287,3 +287,7 @@ html[data-theme=dark] .site-loader{background:#09162b;color:#e7edf7}
 @keyframes fallbackOrbit{to{transform:rotate(360deg)}}@keyframes fallbackPulse{50%{transform:scale(1.08);filter:brightness(1.15)}}
 @media(max-width:700px){.hero-visual{height:440px;min-height:400px;margin-top:8px}.learning-grid{grid-template-columns:1fr}.site-loader:before,.site-loader:after{height:50%}}
 @media(prefers-reduced-motion:reduce){.site-loader:before,.site-loader:after{transition-duration:.01ms}.orb-fallback:before,.orb-fallback:after,.orb-fallback-core{animation:none}.site-loader.is-exiting .loader-mark{transition:none}}
+
+.site-loader.is-exiting{visibility:visible!important;opacity:1!important;pointer-events:none}
+.site-loader.is-exiting:before,.site-loader.is-exiting:after{transition-duration:1.05s}
+.scene-host.scene-fallback:before{content:none}
