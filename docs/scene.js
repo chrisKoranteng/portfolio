@@ -14,19 +14,19 @@ export function HeroScene({onReveal=()=>{}}){
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(48,1,.1,80);camera.position.set(0,0,small?9.4:8.6);
-  scene.add(new THREE.AmbientLight(0xf5e8d4,1.1));
-  const key=new THREE.PointLight(0xffd99a,95,24);key.position.set(3,4,5);scene.add(key);
-  const rim=new THREE.PointLight(0x789889,45,22);rim.position.set(-4,-2,-4);scene.add(rim);
-  const goldLight=new THREE.PointLight(0xb27c42,30,18);goldLight.position.set(0,-4,2);scene.add(goldLight);
+  scene.add(new THREE.AmbientLight(0xdcecff,1.2));
+  const key=new THREE.PointLight(0x70e5ff,100,24);key.position.set(3,4,5);scene.add(key);
+  const rim=new THREE.PointLight(0x8c7cff,60,22);rim.position.set(-4,-2,-4);scene.add(rim);
+  const goldLight=new THREE.PointLight(0x35b8d7,32,18);goldLight.position.set(0,-4,2);scene.add(goldLight);
 
   const orb=new THREE.Group();scene.add(orb);
   const count=small?54:86,radius=2.45;
   const points=[];
   const nodeGeo=new THREE.SphereGeometry(1,small?10:14,small?8:12);
   const materials=[
-   new THREE.MeshPhysicalMaterial({color:0xe0b66b,emissive:0x76501d,emissiveIntensity:.7,metalness:.72,roughness:.2,clearcoat:1}),
-   new THREE.MeshPhysicalMaterial({color:0xf4e2c3,emissive:0x77582c,emissiveIntensity:.58,metalness:.64,roughness:.19,clearcoat:1}),
-   new THREE.MeshPhysicalMaterial({color:0x9eb5a3,emissive:0x294638,emissiveIntensity:.68,metalness:.62,roughness:.23})
+   new THREE.MeshPhysicalMaterial({color:0x48d4ed,emissive:0x075b7c,emissiveIntensity:.7,metalness:.72,roughness:.2,clearcoat:1}),
+   new THREE.MeshPhysicalMaterial({color:0xc7d9ff,emissive:0x374a9c,emissiveIntensity:.58,metalness:.64,roughness:.19,clearcoat:1}),
+   new THREE.MeshPhysicalMaterial({color:0x9b8cff,emissive:0x392c91,emissiveIntensity:.68,metalness:.62,roughness:.23})
   ];
   for(let i=0;i<count;i++){
    const y=1-(i/(count-1))*2,ring=Math.sqrt(1-y*y),angle=i*Math.PI*(3-Math.sqrt(5));
@@ -43,18 +43,18 @@ export function HeroScene({onReveal=()=>{}}){
    nearest.slice(0,5).forEach(({j})=>{const a=points[i].p,b=points[j].p;edgeData.push(a.x,a.y,a.z,b.x,b.y,b.z);pairs.push([a,b])});
   }
   const edgeGeo=new THREE.BufferGeometry();edgeGeo.setAttribute("position",new THREE.Float32BufferAttribute(edgeData,3));
-  const edgeMat=new THREE.LineBasicMaterial({color:0xc49a5a,transparent:true,opacity:.3});
+  const edgeMat=new THREE.LineBasicMaterial({color:0x52cce8,transparent:true,opacity:.3});
   const edges=new THREE.LineSegments(edgeGeo,edgeMat);orb.add(edges);
-  const innerCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,2),new THREE.MeshPhysicalMaterial({color:0x8e7045,emissive:0x63451e,emissiveIntensity:.28,metalness:.7,roughness:.27,wireframe:true,transparent:true,opacity:.4}));
+  const innerCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,2),new THREE.MeshPhysicalMaterial({color:0x6d82d8,emissive:0x283d91,emissiveIntensity:.28,metalness:.7,roughness:.27,wireframe:true,transparent:true,opacity:.4}));
   orb.add(innerCore);
-  const signalGeo=new THREE.SphereGeometry(1,8,6),signalMat=new THREE.MeshBasicMaterial({color:0xffe5b4});
+  const signalGeo=new THREE.SphereGeometry(1,8,6),signalMat=new THREE.MeshBasicMaterial({color:0xc8f7ff});
   const signals=[];
   for(let i=0;i<(small?14:24);i++){const pair=pairs[(i*13)%pairs.length],dot=new THREE.Mesh(signalGeo,signalMat);dot.scale.setScalar(.035+(i%3)*.008);orb.add(dot);signals.push({dot,a:pair[0],b:pair[1],phase:i/(small?14:24)})}
 
   const dustN=small?55:110,dustPos=new Float32Array(dustN*3);
   for(let i=0;i<dustN;i++){const a=i*2.39996,r=3.1+(i%dustN)/dustN*1.5;dustPos[i*3]=Math.cos(a)*r;dustPos[i*3+1]=Math.sin(a)*r*.8;dustPos[i*3+2]=Math.sin(i*1.7)*1.6}
   const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
-  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xb88a4e,size:.02,transparent:true,opacity:.55}));scene.add(dust);
+  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x8d83f1,size:.02,transparent:true,opacity:.55}));scene.add(dust);
 
   const hitArea=new THREE.Mesh(new THREE.SphereGeometry(2.78,24,18),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));orb.add(hitArea);
   host.appendChild(renderer.domElement);renderer.domElement.className="scene-canvas";
