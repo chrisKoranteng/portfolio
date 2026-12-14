@@ -186,7 +186,7 @@ body{background:var(--paper);color:var(--ink)}
 .contact-section:before{border-color:rgba(22,185,214,.16);box-shadow:0 0 0 60px rgba(22,185,214,.035),0 0 0 120px rgba(118,104,232,.025)}
 .scene-host:focus-visible,.theme-button:focus-visible,.menu-button:focus-visible,.nav a:focus-visible,.button:focus-visible,.case-toggle:focus-visible,.project-links a:focus-visible,.network-name-reveal button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .nav-links a.active{color:var(--accent)}.nav-links a[aria-current=page]:after{content:"";display:block;height:2px;margin-top:5px;background:linear-gradient(90deg,var(--accent),var(--violet))}
-section[data-page][hidden]{display:none!important}
+[data-page][hidden]{display:none!important}
 section[data-page].is-active-page{display:block;animation:pageArrive .62s cubic-bezier(.2,.75,.2,1) both;will-change:opacity,transform,filter}
 @keyframes pageArrive{from{opacity:0;transform:translate3d(0,20px,0);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
 .header .nav-links a{transition:color .25s ease,opacity .25s ease}
