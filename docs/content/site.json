@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "name": "Chris Bram Koranteng",
+    "role": "AI/ML Engineer in Training",
+    "subtitle": "Computer Science Student"
+  },
+  "projects": [
+    {
+      "id": "upcode",
+      "category": "AI APPLICATION",
+      "status": "Live project",
+      "title": "Upcode",
+      "description": "A hobbyist AI assistant that connects a conversational interface to Python utilities through Gemini function calling and a FastAPI backend.",
+      "challenge": "Build an assistant that can do more than generate text by connecting natural-language requests to useful application functions.",
+      "approach": "Integrated Gemini function calling with a FastAPI backend and a curated set of Python utilities, then built an installable web interface.",
+      "result": "AI tool integration, API design, prompt-to-tool workflows and turning an AI experiment into a usable application.",
+      "tags": [
+        "Python",
+        "AI agent",
+        "Gemini function calling",
+        "FastAPI"
+      ],
+      "links": [
+        {
+          "label": "Try Upcode live",
+          "url": "https://chrisKoranteng.github.io/first-agent/"
+        },
+        {
+          "label": "View source code",
+          "url": "https://github.com/chrisKoranteng/first-agent"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "telco-churn",
+      "category": "MACHINE LEARNING",
+      "status": "Notebook project",
+      "title": "Telco Customer Churn",
+      "description": "An experiment investigating how data-preparation choices affect a model's ability to identify customers likely to churn.",
+      "challenge": "How do missing-value treatment, encoding, scaling and class imbalance affect churn classification?",
+      "approach": "Prepared the IBM Telco dataset, compared strategies for missing TotalCharges values, used scaled numerical and one-hot encoded categorical features, and evaluated Decision Tree and Logistic Regression models.",
+      "result": "In the class-weighted Logistic Regression experiment, the churn class reached an F1-score of 0.629 and recall of 0.812.",
+      "tags": [
+        "Python",
+        "Scikit-learn",
+        "Classification",
+        "F1 & recall"
+      ],
+      "links": [
+        {
+          "label": "Explore notebook & source",
+          "url": "https://github.com/chrisKoranteng/Telco-Churn-Project"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "learning-archive",
+      "category": "LEARNING ARCHIVE",
+      "status": "Ongoing archive",
+      "title": "2026 — Learning & Building",
+      "description": "A record of my coding practice, coursework and experiments across Python, C++, Java, web development, AI and machine learning.",
+      "challenge": "Keep a clear record of what I am learning and the work I complete.",
+      "approach": "Collect programming exercises, Python Gists, coursework practice and selected projects.",
+      "result": "An evolving collection that documents how my skills develop over time.",
+      "tags": [
+        "Python",
+        "C++",
+        "Java",
+        "AI & ML",
+        "Coursework"
+      ],
+      "links": [
+        {
+          "label": "Explore the 2026 archive",
+          "url": "https://github.com/chrisKoranteng/26Summary"
+        }
+      ],
+      "featured": false
+    }
+  ]
+}

@@ -147,4 +147,55 @@
       });
     });
   }
+
+  // CMS-managed project catalogue. The original cards remain as a graceful fallback.
+  fetch("content/site.json", { cache: "no-store" })
+    .then((response) => { if (!response.ok) throw new Error("Content unavailable"); return response.json(); })
+    .then((content) => {
+      if (!Array.isArray(content.projects)) return;
+      if (content.profile) {
+        const profile = content.profile;
+        const heroName = document.querySelector(".hero-name");
+        if (heroName && profile.name) {
+          const parts = profile.name.trim().split(/\\s+/);
+          heroName.replaceChildren(document.createTextNode(parts.slice(0, -1).join(" ") + " "));
+          const emphasis = document.createElement("span");
+          emphasis.textContent = parts.slice(-1).join("");
+          heroName.appendChild(document.createElement("br"));
+          heroName.appendChild(emphasis);
+        }
+        const role = document.querySelector(".hero-copy h2");
+        if (role && (profile.role || profile.subtitle)) role.textContent = [profile.role, profile.subtitle].filter(Boolean).join(" · ");
+        if (profile.name) document.title = profile.name + " | " + (profile.role || "Portfolio");
+      }
+      const grid = byId("projects-grid");
+      if (!grid) return;
+      const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      grid.innerHTML = content.projects.map((project, index) => {
+        const tags = (project.tags || []).map((tag) => "<span>" + safe(tag) + "</span>").join("");
+        const links = (project.links || []).filter((link) => /^https:\/\//i.test(link.url || ""));
+        const footer = links.map((link) => '<a href="' + safe(link.url) + '" target="_blank" rel="noopener noreferrer">' + safe(link.label) + ' ↗</a>').join("");
+        return '<article class="project-card reveal">' +
+          '<div class="project-card-top"><span class="project-category">' + safe(project.category) + '</span><span class="project-status">' + safe(project.status) + '</span></div>' +
+          '<span class="project-index">PROJECT / ' + String(index + 1).padStart(2, "0") + '</span>' +
+          '<h3>' + safe(project.title) + '</h3><p class="project-description">' + safe(project.description) + '</p>' +
+          '<div class="project-case-study">' +
+          (project.challenge ? '<div class="case-study-item"><h4>Challenge</h4><p>' + safe(project.challenge) + '</p></div>' : '') +
+          (project.approach ? '<div class="case-study-item"><h4>Approach</h4><p>' + safe(project.approach) + '</p></div>' : '') +
+          (project.result ? '<div class="case-study-item"><h4>What it demonstrates</h4><p>' + safe(project.result) + '</p></div>' : '') +
+          '</div><div class="project-tags">' + tags + '</div><div class="project-footer">' + footer + '</div></article>';
+      }).join("");
+      const newCards = grid.querySelectorAll(".reveal");
+      if (reduceMotion || !("IntersectionObserver" in window)) newCards.forEach((card) => card.classList.add("is-visible"));
+      else {
+        const observer = new IntersectionObserver((entries, instance) => entries.forEach((entry) => {
+          if (entry.isIntersecting) { entry.target.classList.add("is-visible"); instance.unobserve(entry.target); }
+        }), { threshold: 0.12 });
+        newCards.forEach((card) => observer.observe(card));
+      }
+    })
+    .catch(() => { /* Keep the static HTML project cards available offline or if content fails. */ });
+
 })();
