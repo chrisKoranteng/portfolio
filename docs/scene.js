@@ -1,10 +1,18 @@
 import React,{useEffect,useRef}from"react";
-import*as THREE from"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 export function HeroScene({onReveal=()=>{}}){
  const ref=useRef(null),revealRef=useRef(onReveal);revealRef.current=onReveal;
  useEffect(()=>{
   const host=ref.current;if(!host)return;
+  let cancelled=false,disposeScene=null;
+  (async()=>{
+  let THREE;
+  try{THREE=await import("https://esm.sh/three@0.170.0");}
+  catch(error){
+   if(!cancelled){host.classList.add("scene-fallback");host.setAttribute("data-scene-error","module-load");host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';}
+   return;
+  }
+  if(cancelled)return;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small=matchMedia("(max-width: 700px)").matches;
   let renderer;
@@ -14,19 +22,19 @@ export function HeroScene({onReveal=()=>{}}){
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(48,1,.1,80);camera.position.set(0,0,small?9.4:8.6);
-  scene.add(new THREE.AmbientLight(0xdcecff,1.2));
-  const key=new THREE.PointLight(0x70e5ff,100,24);key.position.set(3,4,5);scene.add(key);
-  const rim=new THREE.PointLight(0x8c7cff,60,22);rim.position.set(-4,-2,-4);scene.add(rim);
-  const goldLight=new THREE.PointLight(0x35b8d7,32,18);goldLight.position.set(0,-4,2);scene.add(goldLight);
+  const ambient=new THREE.AmbientLight(0xf2e4d5,1.15);scene.add(ambient);
+  const key=new THREE.PointLight(0xc58e68,95,24);key.position.set(3,4,5);scene.add(key);
+  const rim=new THREE.PointLight(0x728d83,54,22);rim.position.set(-4,-2,-4);scene.add(rim);
+  const goldLight=new THREE.PointLight(0xe2bd91,30,18);goldLight.position.set(0,-4,2);scene.add(goldLight);
 
   const orb=new THREE.Group();scene.add(orb);
   const count=small?54:86,radius=2.45;
   const points=[];
   const nodeGeo=new THREE.SphereGeometry(1,small?10:14,small?8:12);
   const materials=[
-   new THREE.MeshPhysicalMaterial({color:0x48d4ed,emissive:0x075b7c,emissiveIntensity:.7,metalness:.72,roughness:.2,clearcoat:1}),
-   new THREE.MeshPhysicalMaterial({color:0xc7d9ff,emissive:0x374a9c,emissiveIntensity:.58,metalness:.64,roughness:.19,clearcoat:1}),
-   new THREE.MeshPhysicalMaterial({color:0x9b8cff,emissive:0x392c91,emissiveIntensity:.68,metalness:.62,roughness:.23})
+   new THREE.MeshPhysicalMaterial({color:0xb77e5f,emissive:0x633c31,emissiveIntensity:.48,metalness:.62,roughness:.23,clearcoat:1}),
+   new THREE.MeshPhysicalMaterial({color:0xe2c7a8,emissive:0x8e674d,emissiveIntensity:.36,metalness:.55,roughness:.2,clearcoat:1}),
+   new THREE.MeshPhysicalMaterial({color:0x82978a,emissive:0x3e5b50,emissiveIntensity:.42,metalness:.58,roughness:.24})
   ];
   for(let i=0;i<count;i++){
    const y=1-(i/(count-1))*2,ring=Math.sqrt(1-y*y),angle=i*Math.PI*(3-Math.sqrt(5));
@@ -43,19 +51,27 @@ export function HeroScene({onReveal=()=>{}}){
    nearest.slice(0,5).forEach(({j})=>{const a=points[i].p,b=points[j].p;edgeData.push(a.x,a.y,a.z,b.x,b.y,b.z);pairs.push([a,b])});
   }
   const edgeGeo=new THREE.BufferGeometry();edgeGeo.setAttribute("position",new THREE.Float32BufferAttribute(edgeData,3));
-  const edgeMat=new THREE.LineBasicMaterial({color:0x52cce8,transparent:true,opacity:.3});
+  const edgeMat=new THREE.LineBasicMaterial({color:0xb88768,transparent:true,opacity:.38});
   const edges=new THREE.LineSegments(edgeGeo,edgeMat);orb.add(edges);
-  const innerCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,2),new THREE.MeshPhysicalMaterial({color:0x6d82d8,emissive:0x283d91,emissiveIntensity:.28,metalness:.7,roughness:.27,wireframe:true,transparent:true,opacity:.4}));
+  const innerCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,2),new THREE.MeshPhysicalMaterial({color:0x9a745e,emissive:0x563b34,emissiveIntensity:.34,metalness:.7,roughness:.27,wireframe:true,transparent:true,opacity:.48}));
   orb.add(innerCore);
-  const signalGeo=new THREE.SphereGeometry(1,8,6),signalMat=new THREE.MeshBasicMaterial({color:0xc8f7ff});
+  const signalGeo=new THREE.SphereGeometry(1,8,6),signalMat=new THREE.MeshBasicMaterial({color:0xf1d8b6});
   const signals=[];
   for(let i=0;i<(small?14:24);i++){const pair=pairs[(i*13)%pairs.length],dot=new THREE.Mesh(signalGeo,signalMat);dot.scale.setScalar(.035+(i%3)*.008);orb.add(dot);signals.push({dot,a:pair[0],b:pair[1],phase:i/(small?14:24)})}
 
   const dustN=small?55:110,dustPos=new Float32Array(dustN*3);
   for(let i=0;i<dustN;i++){const a=i*2.39996,r=3.1+(i%dustN)/dustN*1.5;dustPos[i*3]=Math.cos(a)*r;dustPos[i*3+1]=Math.sin(a)*r*.8;dustPos[i*3+2]=Math.sin(i*1.7)*1.6}
   const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute("position",new THREE.BufferAttribute(dustPos,3));
-  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x8d83f1,size:.02,transparent:true,opacity:.55}));scene.add(dust);
+  const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xb68c72,size:.022,transparent:true,opacity:.62}));scene.add(dust);
 
+  const applyTheme=()=>{
+   const dark=document.documentElement.dataset.theme==="dark";
+   const colors=dark?{nodes:[0x79a9d8,0xb2c8e4,0x8d9fca],emissive:[0x183d6b,0x334f78,0x333b72],edge:0x729dca,core:0x6d8fc4,coreGlow:0x243d70,signal:0xd7e8ff,dust:0x688fbd,key:0x5d8ec4,rim:0x9a86c9,ambient:0xc6d8ef}:{nodes:[0xb77e5f,0xe2c7a8,0x82978a],emissive:[0x633c31,0x8e674d,0x3e5b50],edge:0xb88768,core:0x9a745e,coreGlow:0x563b34,signal:0xf1d8b6,dust:0xb68c72,key:0xc58e68,rim:0x728d83,ambient:0xf2e4d5};
+   materials.forEach((m,i)=>{m.color.setHex(colors.nodes[i]);m.emissive.setHex(colors.emissive[i])});
+   edgeMat.color.setHex(colors.edge);innerCore.material.color.setHex(colors.core);innerCore.material.emissive.setHex(colors.coreGlow);signalMat.color.setHex(colors.signal);dust.material.color.setHex(colors.dust);key.color.setHex(colors.key);rim.color.setHex(colors.rim);ambient.color.setHex(colors.ambient);
+  };
+  applyTheme();
+  const themeObserver=new MutationObserver(applyTheme);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   const hitArea=new THREE.Mesh(new THREE.SphereGeometry(2.78,24,18),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));orb.add(hitArea);
   host.appendChild(renderer.domElement);renderer.domElement.className="scene-canvas";
   const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2();
@@ -100,7 +116,9 @@ export function HeroScene({onReveal=()=>{}}){
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!document.hidden&&!raf)loop();else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
   observer.observe(host);const visibility=()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else if(!document.hidden&&visible&&!raf)loop()};
   document.addEventListener("visibilitychange",visibility);loop();
-  return()=>{window.removeEventListener("cbk-network-reset",onReset);renderer.domElement.removeEventListener("pointerdown",click);renderer.domElement.removeEventListener("pointermove",hover);host.removeEventListener("keydown",keyEnter);host.removeEventListener("pointermove",move);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);ro.disconnect();renderer.dispose();nodeGeo.dispose();edgeGeo.dispose();edgeMat.dispose();signalGeo.dispose();signalMat.dispose();dustGeo.dispose();materials.forEach(m=>m.dispose());innerCore.geometry.dispose();innerCore.material.dispose();hitArea.geometry.dispose();hitArea.material.dispose();host.replaceChildren()};
+  disposeScene=()=>{themeObserver.disconnect();window.removeEventListener("cbk-network-reset",onReset);renderer.domElement.removeEventListener("pointerdown",click);renderer.domElement.removeEventListener("pointermove",hover);host.removeEventListener("keydown",keyEnter);host.removeEventListener("pointermove",move);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);ro.disconnect();renderer.dispose();nodeGeo.dispose();edgeGeo.dispose();edgeMat.dispose();signalGeo.dispose();signalMat.dispose();dustGeo.dispose();materials.forEach(m=>m.dispose());innerCore.geometry.dispose();innerCore.material.dispose();hitArea.geometry.dispose();hitArea.material.dispose();host.replaceChildren()};
+  })();
+  return()=>{cancelled=true;disposeScene?.();host.replaceChildren()};
  },[]);
  return React.createElement("div",{ref,className:"scene-host",role:"button",tabIndex:0,"aria-label":"Enter the three-dimensional neural orb"});
 }
