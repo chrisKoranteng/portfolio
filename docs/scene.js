@@ -10,56 +10,119 @@ export function HeroScene(){
   let renderer;
   try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:!small,powerPreference:"high-performance"})}
   catch(e){host.classList.add("scene-fallback");return}
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.15:1.6));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.1:1.5));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
+  renderer.toneMappingExposure=1.08;
   const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(34,1,.1,60);
-  camera.position.set(0,0,8.4);
+  const camera=new THREE.PerspectiveCamera(36,1,.1,60);
+  camera.position.set(0,0,small?10.2:9.2);
   const world=new THREE.Group();scene.add(world);
-  scene.add(new THREE.AmbientLight(0xf5e8d4,1.05));
-  const key=new THREE.PointLight(0xffd99a,105,24);key.position.set(3.5,4,5);scene.add(key);
-  const rim=new THREE.PointLight(0x6f827c,48,20);rim.position.set(-4,-2,-3);scene.add(rim);
-  const warm=new THREE.PointLight(0xb27c42,34,18);warm.position.set(0,-4,2);scene.add(warm);
-  const gold=new THREE.MeshPhysicalMaterial({color:0xc99b55,metalness:.94,roughness:.17,clearcoat:1,clearcoatRoughness:.12});
-  const pale=new THREE.MeshStandardMaterial({color:0xf0d9ae,metalness:.9,roughness:.2});
-  const dark=new THREE.MeshStandardMaterial({color:0x394a46,metalness:.78,roughness:.28,transparent:true,opacity:.8});
-  const sculpture=new THREE.Group();world.add(sculpture);
-  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.02,3),gold);sculpture.add(core);
-  const inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.73,2),dark);sculpture.add(inner);
-  const wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.11,1),new THREE.MeshBasicMaterial({color:0xffe4b2,wireframe:true,transparent:true,opacity:.15}));sculpture.add(wire);
-  const rings=[];
-  [{r:1.62,rot:[.9,.1,.4]},{r:1.92,rot:[.2,1,-.6]},{r:1.39,rot:[1.4,.6,.1]}].forEach((s,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(s.r,.012,10,220),i===1?gold:pale);m.rotation.set(...s.rot);sculpture.add(m);rings.push(m)});
-  const satellites=[];
-  [[2,.1,.2,.11],[-1.5,1,.3,.08],[.6,-1.8,-.5,.09],[-.8,-1.4,.7,.06]].forEach(([x,y,z,r],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,16),i%2?pale:gold);m.position.set(x,y,z);m.userData.baseY=y;sculpture.add(m);satellites.push(m)});
-  const count=small?72:180,positions=new Float32Array(count*3);
-  for(let i=0;i<count;i++){const r=2.35+Math.random()*2.3,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);positions[i*3]=r*Math.sin(p)*Math.cos(t);positions[i*3+1]=r*Math.cos(p);positions[i*3+2]=r*Math.sin(p)*Math.sin(t)}
-  const particleGeo=new THREE.BufferGeometry();particleGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));
-  const particles=new THREE.Points(particleGeo,new THREE.PointsMaterial({color:0xb88a4e,size:.018,transparent:true,opacity:.68}));world.add(particles);
+  scene.add(new THREE.AmbientLight(0xf5e8d4,1.25));
+  const key=new THREE.PointLight(0xffd99a,82,22);key.position.set(2.8,3.5,5);scene.add(key);
+  const rim=new THREE.PointLight(0x789889,34,18);rim.position.set(-3,-2,-3);scene.add(rim);
+  const warm=new THREE.PointLight(0xb27c42,24,16);warm.position.set(0,-3,2);scene.add(warm);
+
+  const network=new THREE.Group();world.add(network);
+  const layerCounts=small?[3,4,4,3]:[4,6,6,4];
+  const layerX=[-2.45,-.82,.82,2.45];
+  const nodePositions=[];
+  const nodeGeometry=new THREE.SphereGeometry(1,small?14:20,small?12:16);
+  const nodeMaterials=[
+   new THREE.MeshPhysicalMaterial({color:0xd4a85e,emissive:0x69451b,emissiveIntensity:.52,metalness:.82,roughness:.22,clearcoat:1}),
+   new THREE.MeshPhysicalMaterial({color:0xf0d9ae,emissive:0x77582c,emissiveIntensity:.42,metalness:.78,roughness:.2,clearcoat:1}),
+   new THREE.MeshPhysicalMaterial({color:0x91aa98,emissive:0x294638,emissiveIntensity:.48,metalness:.68,roughness:.25})
+  ];
+  layerCounts.forEach((count,layer)=>{
+   const layerNodes=[];
+   for(let i=0;i<count;i++){
+    const y=(i-(count-1)/2)*(small?.83:.78);
+    const z=Math.sin((i+1)*(layer+2)*.83)*.27+(layer===1||layer===2?.12:0);
+    const position=new THREE.Vector3(layerX[layer],y,z);
+    const radius=(layer===1||layer===2)?.135:.155;
+    const node=new THREE.Mesh(nodeGeometry,nodeMaterials[(layer+i)%nodeMaterials.length]);
+    node.position.copy(position);node.scale.setScalar(radius);node.userData.phase=(layer*count+i)*.73;
+    network.add(node);layerNodes.push({mesh:node,position});
+   }
+   nodePositions.push(layerNodes);
+  });
+
+  const edgePositions=[];
+  for(let layer=0;layer<nodePositions.length-1;layer++){
+   for(const from of nodePositions[layer]){
+    for(const to of nodePositions[layer+1]){
+     edgePositions.push(from.position.x,from.position.y,from.position.z,to.position.x,to.position.y,to.position.z);
+    }
+   }
+  }
+  const edgeGeometry=new THREE.BufferGeometry();
+  edgeGeometry.setAttribute("position",new THREE.Float32BufferAttribute(edgePositions,3));
+  const edgeMaterial=new THREE.LineBasicMaterial({color:0xc49a5a,transparent:true,opacity:small?.25:.31});
+  const edges=new THREE.LineSegments(edgeGeometry,edgeMaterial);network.add(edges);
+
+  const signalGeometry=new THREE.SphereGeometry(1,10,8);
+  const signalMaterial=new THREE.MeshBasicMaterial({color:0xffe1a1});
+  const paths=[];
+  const pathCandidates=[];
+  for(let layer=0;layer<nodePositions.length-1;layer++){
+   for(let i=0;i<nodePositions[layer].length;i++){
+    const next=(i*2+layer)%nodePositions[layer+1].length;
+    pathCandidates.push([nodePositions[layer][i].position,nodePositions[layer+1][next].position]);
+   }
+  }
+  const signalCount=small?6:10;
+  for(let i=0;i<signalCount;i++){
+   const [start,end]=pathCandidates[(i*3)%pathCandidates.length];
+   const signal=new THREE.Mesh(signalGeometry,signalMaterial);
+   signal.scale.setScalar(small?.035:.043);
+   network.add(signal);
+   paths.push({mesh:signal,start,end,phase:i/signalCount});
+  }
+
+  const dustCount=small?48:100;
+  const dustPositions=new Float32Array(dustCount*3);
+  for(let i=0;i<dustCount;i++){
+   const angle=i*2.39996,r=3.05+(i%dustCount)/dustCount*1.3;
+   dustPositions[i*3]=Math.cos(angle)*r;
+   dustPositions[i*3+1]=Math.sin(angle)*r*.68;
+   dustPositions[i*3+2]=Math.sin(i*1.7)*1.4;
+  }
+  const dustGeometry=new THREE.BufferGeometry();
+  dustGeometry.setAttribute("position",new THREE.BufferAttribute(dustPositions,3));
+  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xb88a4e,size:.018,transparent:true,opacity:.52}));
+  world.add(dust);
+
   host.appendChild(renderer.domElement);renderer.domElement.className="scene-canvas";
-  const pointer={x:0,y:0},target={x:0,y:0};let scrollTarget=0,scrollCurrent=0,frame=0,raf=0,visible=true;
+  const pointer={x:0,y:0},target={x:0,y:0};
+  let scrollTarget=0,scrollCurrent=0,frame=0,raf=0,visible=true;
   const move=e=>{const r=host.getBoundingClientRect();target.x=(e.clientX-r.left)/r.width-.5;target.y=(e.clientY-r.top)/r.height-.5};
   const leave=()=>{target.x=0;target.y=0};
   if(!small&&!reduced){host.addEventListener("pointermove",move,{passive:true});host.addEventListener("pointerleave",leave,{passive:true})}
-  const onScroll=()=>{const rect=host.getBoundingClientRect();const travel=Math.max(1,window.innerHeight*1.45);scrollTarget=THREE.MathUtils.clamp(-rect.top/travel,0,1)};
+  const onScroll=()=>{const rect=host.getBoundingClientRect();scrollTarget=THREE.MathUtils.clamp(-rect.top/Math.max(1,window.innerHeight*1.45),0,1)};
   window.addEventListener("scroll",onScroll,{passive:true});onScroll();
-  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=w<480?9.2:8.4;camera.updateProjectionMatrix()};
+  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=w<480?10.5:9.2;camera.updateProjectionMatrix()};
   const ro=new ResizeObserver(resize);ro.observe(host);resize();
+
   const render=()=>{
    pointer.x+=(target.x-pointer.x)*.035;pointer.y+=(target.y-pointer.y)*.035;
    scrollCurrent+=(scrollTarget-scrollCurrent)*.045;
-   world.rotation.y=pointer.x*.48+(reduced?0:frame*.0012)+scrollCurrent*.72;
-   world.rotation.x=-pointer.y*.32+scrollCurrent*.22;
-   sculpture.rotation.z=(reduced?0:frame*.0012)+scrollCurrent*.42;
-   sculpture.rotation.y=(reduced?0:Math.sin(frame*.003)*.09)-scrollCurrent*.32;
-   const pulse=1+Math.sin(scrollCurrent*Math.PI)*.055;
-   sculpture.scale.setScalar(pulse);
-   camera.position.z=(small?9.2:8.4)-scrollCurrent*.55;
-   camera.position.y=-scrollCurrent*.24;
+   world.rotation.y=pointer.x*.3+(reduced?0:frame*.00055)+scrollCurrent*.48;
+   world.rotation.x=-pointer.y*.2+scrollCurrent*.12;
+   network.rotation.z=(reduced?0:Math.sin(frame*.002)*.018)+scrollCurrent*.18;
+   network.rotation.y=(reduced?0:Math.sin(frame*.003)*.025)-scrollCurrent*.2;
+   const breathe=1+Math.sin(frame*.018)*.009;
+   network.scale.setScalar(breathe);
+   nodePositions.flat().forEach(({mesh},i)=>{
+    if(!reduced){const pulse=1+Math.sin(frame*.035+mesh.userData.phase)*.055;mesh.scale.setScalar((i%5===0?.16:.14)*pulse)}
+   });
+   paths.forEach(({mesh,start,end,phase})=>{
+    const t=reduced?.5:(frame*.008+phase)%1;
+    mesh.position.lerpVectors(start,end,t);
+   });
+   dust.rotation.z=reduced?0:frame*.00012;
+   camera.position.z=(small?10.5:9.2)-scrollCurrent*.38;
+   camera.position.y=-scrollCurrent*.16;
    camera.lookAt(0,0,0);
-   rings.forEach((r,i)=>{if(!reduced)r.rotation.z+=(i===1?-.00075:.00065)});
-   satellites.forEach((s,i)=>{if(!reduced)s.position.y=s.userData.baseY+Math.sin(frame*.016+i)*.035});
    renderer.render(scene,camera);frame++;
   };
   const loop=()=>{if(document.hidden||!visible){raf=0;return}render();raf=requestAnimationFrame(loop)};
@@ -67,7 +130,11 @@ export function HeroScene(){
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!document.hidden&&!reduced&&!raf)loop();else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}},{threshold:0});
   observer.observe(host);document.addEventListener("visibilitychange",visibility);
   if(reduced)render();else loop();
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("scroll",onScroll);ro.disconnect();host.removeEventListener("pointermove",move);host.removeEventListener("pointerleave",leave);renderer.dispose();particleGeo.dispose();core.geometry.dispose();inner.geometry.dispose();wire.geometry.dispose();rings.forEach(x=>x.geometry.dispose());satellites.forEach(x=>x.geometry.dispose());host.replaceChildren()};
+  return()=>{
+   cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);window.removeEventListener("scroll",onScroll);ro.disconnect();host.removeEventListener("pointermove",move);host.removeEventListener("pointerleave",leave);
+   renderer.dispose();edgeGeometry.dispose();nodeGeometry.dispose();signalGeometry.dispose();dustGeometry.dispose();
+   nodeMaterials.forEach(m=>m.dispose());edgeMaterial.dispose();signalMaterial.dispose();dust.material.dispose();host.replaceChildren();
+  };
  },[]);
- return React.createElement("div",{ref,className:"scene-host",role:"img","aria-label":"A metallic gold geometric sculpture that shifts perspective as the page scrolls"});
+ return React.createElement("div",{ref,className:"scene-host",role:"img","aria-label":"A three-dimensional neural network with layered gold neurons, connected pathways and moving signal pulses"});
 }
