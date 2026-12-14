@@ -46,3 +46,32 @@ html[data-theme=dark] .button-dark:hover{background:transparent;color:#e3c58f}
 html[data-theme=dark] .project-art{border-color:rgba(215,180,119,.22)}
 @media(max-width:700px){.project-art{height:128px;margin:-23px -23px 21px}.case-note{grid-template-columns:1fr;gap:5px}.art-orbit{right:4%;width:78px;height:78px}.art-window,.art-terminal{width:79%}}
 @media(prefers-reduced-motion:reduce){.case-study.is-open{animation:none}}
+
+/* Final interaction and accessibility polish */
+.skip-link{position:fixed;z-index:200;top:10px;left:10px;padding:12px 16px;background:var(--dark);color:#fff;border:1px solid var(--gold);transform:translateY(-160%);transition:transform .2s}
+.skip-link:focus{transform:translateY(0)}
+.theme-button,.menu-button{min-width:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+.theme-button:hover,.menu-button:hover{background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.nav-links a,.nav-cta,.theme-button,.text-link,.underlined-link,.project-links a,.case-toggle{transition:color .22s ease,background .22s ease,border-color .22s ease,transform .22s ease}
+.project-card[data-reveal]{transform:translateY(24px) perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transform-style:preserve-3d;transition:opacity .8s var(--ease),transform .65s var(--ease),box-shadow .35s ease,border-color .35s ease}
+.project-card[data-reveal].visible{transform:translateY(0) perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+.project-card{backface-visibility:hidden}
+.project-card:focus-within{border-color:var(--gold);box-shadow:0 20px 48px rgba(30,24,16,.13)}
+.project-art-upcode{background:radial-gradient(circle at 50% 45%,rgba(212,165,44,.18),transparent 46%),linear-gradient(135deg,#111a29,#080d18)}
+.upcode-brand-visual{position:relative;display:grid;place-items:center;width:100%;height:100%;isolation:isolate}
+.upcode-brand-icon{position:relative;z-index:2;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4));border-radius:18px}
+.upcode-brand-orbit{position:absolute;width:116px;height:54px;border:1px solid rgba(212,165,44,.52);border-radius:50%;box-shadow:0 0 24px rgba(212,165,44,.12)}
+.upcode-brand-orbit.orbit-a{transform:rotate(-27deg)}
+.upcode-brand-orbit.orbit-b{transform:rotate(58deg) scale(.82);border-color:rgba(241,198,91,.32)}
+.upcode-brand-caption{position:absolute;right:22px;bottom:15px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#f4f6fa;font:500 8px var(--mono);letter-spacing:.16em}
+.upcode-brand-caption small{color:#d4a52c;font-size:6px;letter-spacing:.13em}
+.project-art:after{pointer-events:none}
+.project-links a{display:inline-flex;align-items:center;min-height:34px;width:fit-content}
+.case-toggle{min-height:44px}
+.button,.nav-cta{min-height:46px}
+.boot-error{gap:18px;padding:28px;text-align:center}
+.boot-error p{max-width:420px;color:var(--muted);font:400 .8rem/1.7 "DM Sans",sans-serif;letter-spacing:0}
+.boot-error button{min-height:44px;padding:0 22px;border:1px solid var(--gold);background:var(--dark);color:var(--paper);cursor:pointer}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.project-card:hover{box-shadow:0 24px 54px rgba(30,24,16,.12)}.project-links a:hover{transform:translateX(3px)}}
+@media(max-width:700px){.project-card[data-reveal],.project-card[data-reveal].visible{transform:translateY(0)}.upcode-brand-icon{width:68px;height:68px}.upcode-brand-caption{right:14px;bottom:12px}.upcode-brand-orbit{width:104px;height:48px}}
+@media(prefers-reduced-motion:reduce){.project-card[data-reveal],.project-card[data-reveal].visible{transform:none;transition:none}.skip-link{transition:none}}
