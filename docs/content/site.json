@@ -57,6 +57,35 @@
       "featured": true
     },
     {
+      "id": "portfolio",
+      "category": "WEB EXPERIENCE",
+      "status": "Live · AI-assisted",
+      "title": "This Portfolio",
+      "description": "A cinematic personal portfolio built with React, Three.js and a custom content-managed workflow. Developed with AI assistance across design exploration, implementation and debugging.",
+      "challenge": "Create a distinctive, fast-loading home for my work that feels like an interactive experience while remaining accessible, responsive and easy to maintain.",
+      "approach": "Built a React-based static site with a Three.js neural-network hero, a custom JSON-backed CMS, responsive interactions and GitHub Pages hosting. AI tools assisted with design exploration, implementation and debugging; I directed the product decisions and reviewed and integrated the changes.",
+      "result": "A living portfolio that presents selected projects, explains the thinking behind them and documents an AI-assisted development workflow transparently.",
+      "tags": [
+        "React",
+        "Three.js",
+        "JavaScript",
+        "GitHub Pages",
+        "Custom CMS",
+        "AI-assisted"
+      ],
+      "links": [
+        {
+          "label": "Explore this portfolio",
+          "url": "https://chriskoranteng.github.io/portfolio/"
+        },
+        {
+          "label": "View source code",
+          "url": "https://github.com/chrisKoranteng/portfolio"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "learning-archive",
       "category": "LEARNING ARCHIVE",
       "status": "Ongoing archive",
