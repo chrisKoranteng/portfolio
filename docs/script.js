@@ -153,6 +153,21 @@
     .then((response) => { if (!response.ok) throw new Error("Content unavailable"); return response.json(); })
     .then((content) => {
       if (!Array.isArray(content.projects)) return;
+      if (content.profile) {
+        const profile = content.profile;
+        const heroName = document.querySelector(".hero-name");
+        if (heroName && profile.name) {
+          const parts = profile.name.trim().split(/\\s+/);
+          heroName.replaceChildren(document.createTextNode(parts.slice(0, -1).join(" ") + " "));
+          const emphasis = document.createElement("span");
+          emphasis.textContent = parts.slice(-1).join("");
+          heroName.appendChild(document.createElement("br"));
+          heroName.appendChild(emphasis);
+        }
+        const role = document.querySelector(".hero-copy h2");
+        if (role && (profile.role || profile.subtitle)) role.textContent = [profile.role, profile.subtitle].filter(Boolean).join(" · ");
+        if (profile.name) document.title = profile.name + " | " + (profile.role || "Portfolio");
+      }
       const grid = byId("projects-grid");
       if (!grid) return;
       const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
