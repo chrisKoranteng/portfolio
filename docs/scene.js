@@ -61,7 +61,7 @@
     [[2.0,0.12,0.25,0.12],[-1.52,1.0,0.35,0.085],[0.65,-1.82,-0.5,0.1],[-0.8,-1.45,0.72,0.065]]
       .forEach(([x,y,z,r], i) => {
         const node = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), i % 2 ? paleGold : gold);
-        node.position.set(x,y,z); sculpture.add(node); satellites.push(node);
+        node.position.set(x,y,z); node.userData.baseY = y; sculpture.add(node); satellites.push(node);
       });
 
     const count = smallScreen ? 120 : 240;
@@ -108,7 +108,7 @@
       sculpture.rotation.z = reducedMotion ? 0 : frame * 0.0011;
       sculpture.rotation.y = reducedMotion ? 0 : Math.sin(frame * 0.003) * 0.11;
       rings.forEach((ring, i) => { if (!reducedMotion) ring.rotation.z += (i % 2 ? -1 : 1) * 0.0007; });
-      satellites.forEach((node, i) => { if (!reducedMotion) node.position.y += Math.sin(frame * 0.018 + i) * 0.0007; });
+      satellites.forEach((node, i) => { if (!reducedMotion) node.position.y = node.userData.baseY + Math.sin(frame * 0.018 + i) * 0.035; });
       renderer.render(scene, camera); frame += 1;
     };
 
