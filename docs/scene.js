@@ -72,7 +72,8 @@ export function HeroScene({onReveal=()=>{}}){
    const rect=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
    raycaster.setFromCamera(ndc,camera);renderer.domElement.style.cursor=raycaster.intersectObject(hitArea,true).length?"pointer":"grab";
   };
-  renderer.domElement.addEventListener("pointerdown",click);renderer.domElement.addEventListener("pointermove",hover);
+  const keyEnter=e=>{if((e.key==="Enter"||e.key===" ")&&!entering&&!revealed){e.preventDefault();entering=true;enterStart=performance.now();host.classList.add("is-entering")}};
+  renderer.domElement.addEventListener("pointerdown",click);renderer.domElement.addEventListener("pointermove",hover);host.addEventListener("keydown",keyEnter);
   const reset=()=>{entering=false;revealed=false;host.classList.remove("is-entering","is-revealed");camera.position.set(0,0,cameraStart);camera.lookAt(0,0,0);renderer.domElement.style.cursor="grab";revealRef.current(false)};
   const onReset=()=>reset();window.addEventListener("cbk-network-reset",onReset);
   const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=entering||revealed?camera.position.z:(w<480?9.4:8.6);camera.updateProjectionMatrix()};
@@ -99,7 +100,7 @@ export function HeroScene({onReveal=()=>{}}){
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible&&!document.hidden&&!raf)loop();else if(!visible&&raf){cancelAnimationFrame(raf);raf=0}});
   observer.observe(host);const visibility=()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else if(!document.hidden&&visible&&!raf)loop()};
   document.addEventListener("visibilitychange",visibility);loop();
-  return()=>{window.removeEventListener("cbk-network-reset",onReset);renderer.domElement.removeEventListener("pointerdown",click);renderer.domElement.removeEventListener("pointermove",hover);host.removeEventListener("pointermove",move);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);ro.disconnect();renderer.dispose();nodeGeo.dispose();edgeGeo.dispose();edgeMat.dispose();signalGeo.dispose();signalMat.dispose();dustGeo.dispose();materials.forEach(m=>m.dispose());innerCore.geometry.dispose();innerCore.material.dispose();hitArea.geometry.dispose();hitArea.material.dispose();host.replaceChildren()};
+  return()=>{window.removeEventListener("cbk-network-reset",onReset);renderer.domElement.removeEventListener("pointerdown",click);renderer.domElement.removeEventListener("pointermove",hover);host.removeEventListener("keydown",keyEnter);host.removeEventListener("pointermove",move);cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener("visibilitychange",visibility);ro.disconnect();renderer.dispose();nodeGeo.dispose();edgeGeo.dispose();edgeMat.dispose();signalGeo.dispose();signalMat.dispose();dustGeo.dispose();materials.forEach(m=>m.dispose());innerCore.geometry.dispose();innerCore.material.dispose();hitArea.geometry.dispose();hitArea.material.dispose();host.replaceChildren()};
  },[]);
  return React.createElement("div",{ref,className:"scene-host",role:"button",tabIndex:0,"aria-label":"Enter the three-dimensional neural orb"});
 }
