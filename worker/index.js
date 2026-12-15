@@ -110,7 +110,7 @@ function encodeBase64(value){
   return btoa(binary);
 }
 async function getGithubContent(env,token){
-  const path="/repos/"+encodeURIComponent(env.GITHUB_REPOSITORY)+"/contents/"+CONTENT_PATH;
+  const path="/repos/"+env.GITHUB_REPOSITORY+"/contents/"+CONTENT_PATH;
   const response=await github(path,token);
   if(!response.ok)throw new Error("github-read");
   const file=await response.json();
@@ -183,7 +183,7 @@ export default {
         if(!validContent(content))return json({error:"Content failed validation."},422,headers);
         try{
           const current=await getGithubContent(env,session.accessToken);
-          const path="/repos/"+encodeURIComponent(env.GITHUB_REPOSITORY)+"/contents/"+CONTENT_PATH;
+          const path="/repos/"+env.GITHUB_REPOSITORY+"/contents/"+CONTENT_PATH;
           const encoded=encodeBase64(JSON.stringify(content,null,2)+"\n");
           const saved=await github(path,session.accessToken,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
             message:"Publish portfolio content from Architect CMS",
