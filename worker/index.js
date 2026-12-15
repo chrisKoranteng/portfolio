@@ -52,7 +52,7 @@ async function github(path,token,init={}) {
     "Accept":"application/vnd.github+json",
     "Authorization":"Bearer "+token,
     "X-GitHub-Api-Version":"2022-11-28",
-    "User-Agent":"Architect-CMS",
+    "User-Agent":"Portfolio-Studio",
     ...(init.headers||{})
   }});
 }
@@ -154,13 +154,13 @@ export default {
       if(!["GET","PUT","DELETE"].includes(request.method))return json({error:"Method not allowed."},405,headers);
       const session=await getSession(request,env);
       if(!session)return json({error:"Sign-in required."},401,headers);
-      if(url.pathname==="/api/session"&&request.method==="GET")return json({login:session.login},200,headers);
+      if(url.pathname==="/api/session"&&request.method==="GET")return json({authenticated:true},200,headers);
       if(url.pathname==="/api/session"&&request.method==="DELETE"){
         await env.SESSIONS.delete(session.key);
         return json({signedOut:true},200,headers);
       }
       if(url.pathname==="/api/content"&&request.method==="GET"){
-        try{return json(await getGithubContent(env,session.accessToken),200,headers);}
+        try{return json(await getGithubContent(env,env.GITHUB_TOKEN),200,headers);}
         catch(_){return json({error:"Could not load portfolio content."},502,headers);}
       }
       if(url.pathname==="/api/content"&&request.method==="PUT"){
