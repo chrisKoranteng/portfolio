@@ -1,0 +1,45 @@
+name: Portfolio CMS checks
+
+on:
+  push:
+    branches:
+      - main
+      - feat/architect-cms-complete
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - "worker/**"
+      - "CMS-SETUP.md"
+      - ".github/workflows/cms-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate portfolio and CMS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public portfolio module syntax
+        run: node --input-type=module --check < docs/app.js
+      - name: Check CMS module syntax
+        run: node --input-type=module --check < docs/admin/admin-app.js
+      - name: Check Worker module syntax
+        run: node --input-type=module --check < worker/index.js
+      - name: Validate content JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('docs/content/site.json','utf8'))"
+      - name: Verify CMS entry files
+        run: |
+          test -s docs/admin/index.html
+          test -s docs/admin/admin-app.js
+          test -s docs/admin/cms.css
+          test -s docs/admin/config.js
+          grep -q 'architect-cms.quicklist-preview.workers.dev' docs/admin/config.js
