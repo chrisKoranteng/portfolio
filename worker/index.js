@@ -125,7 +125,7 @@ export default {
       const headers=cors(request);
       return headers?new Response(null,{status:204,headers}):new Response(null,{status:403});
     }
-    if(url.pathname==="/health"&&request.method==="GET")return json({ok:true,service:"architect-cms",publishingConfigured:configured(env)});
+    if(url.pathname==="/health"&&request.method==="GET"){const healthHeaders=cors(request);return json({ok:true,service:"architect-cms",publishingConfigured:configured(env)},200,healthHeaders||{});}
     if(url.pathname==="/auth/login"&&request.method==="GET"){
       if(!configured(env))return new Response("Publishing setup is incomplete. Follow CMS-SETUP.md.",{status:503});
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
