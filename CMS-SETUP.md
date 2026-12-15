@@ -1,51 +1,75 @@
-# Architect CMS — publishing service setup
+# Architect CMS — secure publishing setup
 
-The dashboard is a static app under `docs/admin/`. Its editor can stage project and profile changes in the current browser session. Publishing is deliberately disabled until the server-side Worker is configured.
+The Architect CMS is served from the existing GitHub Pages site at:
+
+- Dashboard: `https://chriskoranteng.github.io/portfolio/admin/`
+- Public portfolio: `https://chriskoranteng.github.io/portfolio/`
+
+The dashboard supports profile, projects, skills, learning path, experience, education, certifications and articles. Drafts are stored in the current browser session until you publish. Published content is committed to `docs/content/site.json`; GitHub Pages then serves the updated portfolio.
 
 ## Security model
 
-- The GitHub credential is exchanged and held by the Worker, never shipped in browser JavaScript.
-- GitHub OAuth is restricted to the configured administrator username.
-- The Worker accepts requests only from the configured GitHub Pages origin.
-- Sessions are random, short-lived (8 hours), and stored in Cloudflare KV.
-- Content is validated before it is committed to `docs/content/site.json`.
-- The repository is public: anything published there is public. Do not store private drafts or secrets in it.
+- GitHub credentials and the OAuth client secret stay on the Cloudflare Worker.
+- Only the configured GitHub username can sign in.
+- The Worker accepts API requests only from the portfolio's GitHub Pages origin.
+- OAuth state is random, short-lived and single-use.
+- Sessions are random, hashed before storage, short-lived (8 hours) and held in Cloudflare KV.
+- Publishing is rate-limited and the complete content document is validated server-side.
+- The repository is public. Anything published in `docs/content/site.json` is public. Do not store private drafts, personal secrets or private contact details there.
+- The OAuth App requests `public_repo`, which is broader than repository-only access. The account allowlist reduces who can use the CMS, but the token itself can write to public repositories available to that GitHub account. A GitHub App installed only on this repository is the preferred least-privilege upgrade.
 
 ## 1. Create a GitHub OAuth App
 
-In GitHub Settings → Developer settings → OAuth Apps, create an OAuth App.
+In GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**.
 
-- Homepage URL: `https://chrisKoranteng.github.io/portfolio/`
-- Authorization callback URL: your deployed Worker URL followed by `/auth/callback`
-- Keep the Client Secret private.
+Use these values:
 
-The OAuth app requests the `public_repo` scope because this repository is public. This scope can write to public repositories available to the account; review that permission before enabling publishing. A GitHub App installed only on this repository would be a tighter long-term permission model.
+- Application name: `Architect CMS`
+- Homepage URL: `https://chriskoranteng.github.io/portfolio/`
+- Authorization callback URL: `https://YOUR-WORKER.workers.dev/auth/callback`
 
-## 2. Create a Cloudflare Worker and KV namespace
+Copy the Client ID. Keep the Client Secret private; never commit it or paste it into the dashboard.
 
-Create a KV namespace named `ARCHITECT_CMS_SESSIONS`, then deploy `worker/index.js` as a Worker. Bind that namespace as `SESSIONS`.
+## 2. Create the Cloudflare Worker and KV namespace
+
+Create a Worker named `architect-cms` and a KV namespace named `ARCHITECT_CMS_SESSIONS`. Bind the KV namespace to the Worker using the binding name `SESSIONS`.
 
 Set these Worker variables:
 
 - `GITHUB_CLIENT_ID` — OAuth App client ID
-- `GITHUB_CALLBACK_URL` — `https://YOUR-WORKER.workers.dev/auth/callback`
+- `GITHUB_CALLBACK_URL` — full Worker URL ending in `/auth/callback`
 - `GITHUB_REPOSITORY` — `chrisKoranteng/portfolio`
 - `GITHUB_BRANCH` — `main`
 - `ADMIN_GITHUB_LOGIN` — your exact GitHub username
-- `ADMIN_RETURN_URL` — `https://chrisKoranteng.github.io/portfolio/admin/`
+- `ADMIN_RETURN_URL` — `https://chriskoranteng.github.io/portfolio/admin/`
 
-Set `GITHUB_CLIENT_SECRET` as a Worker secret, not a plain variable. Bind the KV namespace as `SESSIONS`.
+Add `GITHUB_CLIENT_SECRET` as a **Worker secret**, not a plain-text variable.
+
+The Worker should be deployed to a dedicated `workers.dev` URL. Do not reuse the Quicklist Worker or its KV namespace.
 
 ## 3. Connect the dashboard
 
-Edit `docs/admin/config.js` and set `window.CMS_API_URL` to the deployed Worker origin, for example `https://your-worker.workers.dev` (no trailing slash). Commit and deploy the Pages site.
+Edit `docs/admin/config.js` and set `window.CMS_API_URL` to the deployed Worker origin, for example:
 
-Open `/portfolio/admin/`, choose **Connect publishing**, and sign in with the authorised GitHub account. The browser receives a short-lived session token in the URL fragment; the dashboard keeps it in session memory and removes it from the address bar.
+```js
+window.CMS_API_URL = "https://architect-cms.YOUR-SUBDOMAIN.workers.dev";
+```
 
-## 4. Publishing
+Do not add a trailing slash and do not put secrets in this file. Deploy the updated GitHub Pages site.
 
-After sign-in, the dashboard can load the current JSON and publish validated changes. Each publish creates a Git commit to `main`; GitHub Pages then deploys the updated static site from `docs/`.
+## 4. Sign in and publish
 
-## Current scope
+1. Open `/portfolio/admin/`.
+2. Choose **Connect publishing**.
+3. Sign in using the GitHub account listed in `ADMIN_GITHUB_LOGIN`.
+4. Edit content, save a local draft and use Preview to inspect it.
+5. Choose **Publish** when ready.
 
-The first release manages project entries and the profile fields in `site.json`. Media uploads, rich-text articles, skills editing, analytics, and a GitHub-App-based repository-only permission model are intentionally not represented as finished features yet. The public portfolio keeps its existing HTML/CSS/JS structure and falls back to its original project markup if the content JSON cannot load.
+Publishing creates a commit to `main`. GitHub Pages then updates the public portfolio. The Worker only writes the validated content JSON; it does not upload media or change site code.
+
+## Current boundaries
+
+- Media uploads are not enabled.
+- Drafts remain in the current browser session and are not stored as private server-side content.
+- Published content is public by design.
+- The dashboard uses the existing static React/ES-module approach, so the public portfolio remains a static GitHub Pages site.
