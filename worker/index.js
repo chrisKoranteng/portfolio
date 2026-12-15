@@ -28,7 +28,7 @@ async function digest(value) {
   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
 }
 function configured(env) {
-  return Boolean(typeof env.ADMIN_PASSWORD==="string"&&env.ADMIN_PASSWORD.length>=14&&
+  return Boolean(typeof env.ADMIN_PASSWORD==="string"&&env.ADMIN_PASSWORD.length>=8&&
     env.GITHUB_TOKEN&&env.GITHUB_REPOSITORY==="chrisKoranteng/portfolio"&&env.SESSIONS);
 }
 function constantTimeEqual(a,b) {
