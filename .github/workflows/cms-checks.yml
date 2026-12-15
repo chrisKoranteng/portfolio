@@ -45,3 +45,8 @@ jobs:
           test -s docs/admin/cms.css
           test -s docs/admin/config.js
           grep -q 'architect-cms.quicklist-preview.workers.dev' docs/admin/config.js
+      - name: Verify password-only authentication
+        run: |
+          grep -q 'ADMIN_PASSWORD' worker/index.js
+          grep -q 'type:"password"' docs/admin/admin-app.js
+          ! grep -Eq 'GITHUB_CLIENT_ID|GITHUB_CLIENT_SECRET|ADMIN_GITHUB_LOGIN|/auth/callback' worker/index.js
