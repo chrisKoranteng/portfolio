@@ -4,7 +4,11 @@
     "name": "Chris Bram Koranteng",
     "role": "AI/ML Engineer in Training",
     "subtitle": "Computer Science Student",
-    "bio": "I’m a Computer Science student at the University of Energy and Natural Resources, building toward a career in AI and machine learning. I enjoy turning concepts into working software, sharing my Python practice, and understanding the systems behind intelligent applications. My interests span machine learning, AI agents, cybersecurity and responsible software engineering."
+    "bio": "I’m a Computer Science student at the University of Energy and Natural Resources, building toward a career in AI and machine learning. I enjoy turning concepts into working software, sharing my Python practice, and understanding the systems behind intelligent applications. My interests span machine learning, AI agents, cybersecurity and responsible software engineering.",
+    "location": "Ghana",
+    "github": "https://github.com/chrisKoranteng",
+    "linkedin": "https://www.linkedin.com/in/chris-bram-k-5343683b8/",
+    "email": "ckkoranteng16@gmail.com"
   },
   "projects": [
     {
@@ -259,6 +263,15 @@
         "Security Monitoring"
       ],
       "note": "Foundational knowledge developed through the Google Cybersecurity Professional Certificate."
+    },
+    {
+      "id": "languages",
+      "group": "Languages",
+      "items": [
+        "English",
+        "French (basic)"
+      ],
+      "note": "French studied as part of coursework."
     }
   ],
   "learningPath": [
@@ -371,6 +384,27 @@
       "organisation": "Star of God JHS",
       "period": "2021 – 2022",
       "description": "Junior high school student leadership role."
+    },
+    {
+      "id": "forensic-society-member",
+      "role": "Member",
+      "organisation": "UENR Forensic Society",
+      "period": "University",
+      "description": "Member of the university's forensic society."
+    },
+    {
+      "id": "computer-science-society-member",
+      "role": "Member · AI/ML subgroup",
+      "organisation": "UENR Computer Science Society",
+      "period": "University",
+      "description": "Active in the Computer Science Society, with an interest in artificial intelligence and machine learning."
+    },
+    {
+      "id": "cref-french-representative",
+      "role": "Regional & School Representative — National French Competition (CREF)",
+      "organisation": "Centre Régional pour l’Enseignement du Français",
+      "period": "2021",
+      "description": "Selected to represent the region at the national competition after the school's drama performance won at the regional level; the region placed fourth nationally. Received a certificate of participation."
     }
   ],
   "education": [
