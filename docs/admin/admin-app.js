@@ -63,7 +63,9 @@ function App() {
   const [editor,setEditor] = useState(null);
   const [form,setForm] = useState({});
   const [session,setSession] = useState(null);
-  const [localMode,setLocalMode] = useState(false);
+  const [password,setPassword] = useState("");
+  const [authError,setAuthError] = useState("");
+  const [authBusy,setAuthBusy] = useState(false);
   const [serviceReady,setServiceReady] = useState(false);
   const [dirty,setDirty] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -74,12 +76,6 @@ function App() {
 
   useEffect(()=>{
     try { setTheme(localStorage.getItem("architect-theme") || "light"); } catch (_) {}
-    const hash = new URLSearchParams(location.hash.slice(1));
-    const token = hash.get("session");
-    if (token) {
-      history.replaceState(null,"",location.pathname+location.search);
-      setSession(token);
-    }
     fetch(CONTENT_URL,{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(remote=>{
       const merged={...clone(EMPTY),...remote,profile:{...EMPTY.profile,...(remote.profile||{})}};
       ["projects","skills","learningPath","experience","education","certifications","articles"].forEach(key=>{
@@ -113,7 +109,7 @@ function App() {
         setData({...clone(EMPTY),...remote.content,profile:{...EMPTY.profile,...(remote.content.profile||{})}});
         setDirty(false);
         sessionStorage.removeItem(DRAFT_KEY);
-        notify("Publishing account connected.");
+        notify("Private workspace unlocked.");
       }).catch(()=>{if(!cancelled)notify("Could not load the publishing account. Check the Worker setup.");});
     return()=>{cancelled=true;};
   },[session]);
@@ -169,9 +165,22 @@ function App() {
     const next=clone(data);next.profile={...next.profile,...form};
     saveDraft(next);setEditor(null);notify("Profile draft saved.");
   }
+  async function signIn(event){
+    event.preventDefault();
+    if(!API||!serviceReady){setAuthError("Password login is not configured yet. Check the Worker setup guide.");return;}
+    if(authBusy)return;
+    setAuthBusy(true);setAuthError("");
+    try{
+      const response=await fetch(API+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||"Could not sign in.");
+      setPassword("");setSession(body.token);
+    }catch(error){setAuthError(error.message||"Sign-in failed. Try again.");}
+    finally{setAuthBusy(false);}
+  }
   async function publish(){
-    if(!API){notify("Publishing is not connected yet. Follow the secure setup guide.");return;}if(!serviceReady){notify("Publishing authentication is not configured yet. Complete CMS-SETUP.md first.");return;}
-    if(!session){notify("Connect your authorised GitHub account first.");return;}
+    if(!API||!serviceReady){notify("Publishing is not configured yet. Check the secure setup guide.");return;}
+    if(!session){notify("Enter your admin password to unlock publishing.");return;}
     if(busy)return;
     setBusy(true);
     try{
@@ -181,8 +190,10 @@ function App() {
     }catch(error){notify(error.message||"Publish failed. Try again.");}
     finally{setBusy(false);}
   }
-  function connect(){if(!API){notify("The publishing Worker URL has not been configured yet.");return;}if(!serviceReady){notify("Publishing authentication is not configured yet. Complete CMS-SETUP.md first.");return;}location.href=API+"/auth/login";}
-  async function signOut(){if(!session)return;try{await fetch(API+"/api/session",{method:"DELETE",headers:{Authorization:"Bearer "+session}});}catch(_){}setSession(null);notify("Signed out of the publishing service.");}
+  async function signOut(){
+    if(session&&API){try{await fetch(API+"/api/session",{method:"DELETE",headers:{Authorization:"Bearer "+session}});}catch(_){}}
+    setSession(null);setPassword("");setAuthError("");notify("You have been signed out.");
+  }
   function previewDraft(){setPreview(true);}
   function setField(key,value){setForm(current=>({...current,[key]:value}));}
   const counts=useMemo(()=>data?Object.keys(COLLECTIONS).reduce((out,key)=>{out[key]=(data[key]||[]).length;return out;},{}):{},[data]);
@@ -190,7 +201,7 @@ function App() {
 
   if(!data)return h("div",{className:"boot-state"},h("span",{className:"boot-mark"},"CBK",h("i",null,".")),h("p",null,"LOADING YOUR WORKSPACE"));
 
-  if(!session&&!localMode)return h("main",{className:"login-screen"},
+  if(!session)return h("main",{className:"login-screen"},
     h("div",{className:"login-topline"},h("a",{className:"login-wordmark",href:"../","aria-label":"Return to portfolio"},h("span",null,"C"),"BK",h("i",null,".")),h("button",{className:"login-theme",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼")),
     h("section",{className:"login-layout"},
       h("div",{className:"login-story"},
@@ -198,19 +209,20 @@ function App() {
         h("div",{className:"login-emblem","aria-hidden":"true"},h("div",{className:"login-orbit login-orbit-one"}),h("div",{className:"login-orbit login-orbit-two"}),h("span",null,"C",h("b",null,"BK"),h("i",null,"."))),
         h("p",{className:"login-index"},"01 — CONTENT OPERATIONS"),
         h("h1",null,"Your work. ",h("em",null,"Your direction.")),
-        h("p",{className:"login-description"},"A quiet space to shape the projects, ideas and experience behind the portfolio. Sign in to publish changes securely.")
+        h("p",{className:"login-description"},"A quiet space to shape the projects, ideas and experience behind the portfolio. Your private workspace, protected by your password.")
       ),
       h("section",{className:"login-card","aria-labelledby":"login-title"},
         h("div",{className:"login-card-mark"},"CBK",h("i",null,".")),
         h("p",{className:"eyebrow"},"PORTFOLIO STUDIO"),
         h("h2",{id:"login-title"},"Welcome back."),
-        h("p",{className:"login-card-copy"},"Sign in with the GitHub account authorised to manage this portfolio."),
-        h("button",{className:"github-login-button",onClick:connect,disabled:!serviceReady},h("span",{className:"github-mark","aria-hidden":"true"},"●"),serviceReady?"Continue with GitHub":"GitHub sign-in unavailable"),
-        !serviceReady?h("div",{className:"login-setup-note",role:"status"},h("strong",null,"Sign-in setup is incomplete."),h("span",null,"OAuth credentials must be configured in Cloudflare before publishing can be enabled."),h("a",{href:"../../CMS-SETUP.md"},"View setup guide ↗")):null,
-        h("div",{className:"login-divider"},h("span",null,"OR")),
-        h("button",{className:"local-login-button",onClick:()=>setLocalMode(true)},"Open local workspace"),
-        h("p",{className:"login-local-note"},"Local mode lets you prepare and preview drafts in this browser. Publishing remains locked until you sign in."),
-        h("div",{className:"login-security"},h("span",{className:"login-lock","aria-hidden":"true"},"⌑"),h("p",null,"Authentication is handled by GitHub. This page never asks for or stores your GitHub password."))
+        h("p",{className:"login-card-copy"},"Enter your private workspace password to continue."),
+        h("form",{className:"password-login-form",onSubmit:signIn},
+          h("label",{className:"field password-field"},h("span",null,"Workspace password"),h("input",{type:"password",name:"password",autoComplete:"current-password",value:password,onChange:e=>{setPassword(e.target.value);setAuthError("");},required:true,disabled:authBusy,autoFocus:true,placeholder:"Enter your password"})),
+          authError?h("p",{className:"login-error","role":"alert"},authError):null,
+          h("button",{className:"password-login-button",type:"submit",disabled:authBusy||!serviceReady||!password.trim()},authBusy?"Checking…":"Unlock Portfolio Studio")
+        ),
+        !serviceReady?h("div",{className:"login-setup-note",role:"status"},h("strong",null,"Secure login needs configuration."),h("span",null,"Set the admin password and a repository-scoped publishing token as Cloudflare Worker secrets."),h("a",{href:"../../CMS-SETUP.md"},"View setup guide ↗")):null,
+        h("div",{className:"login-security"},h("span",{className:"login-lock","aria-hidden":"true"},"⌑"),h("p",null,"Your password is verified on the server. It is never stored in this page or sent to GitHub."))
       )
     ),
     h("footer",{className:"login-footer"},h("span",null,"CHRIS BRAM KORANTENG"),h("span",null,"PRIVATE BY DESIGN · BUILT WITH CARE"),h("a",{href:"../"},"RETURN TO PORTFOLIO ↗"))
@@ -297,13 +309,21 @@ function App() {
       h("a",{className:"brand",href:"../",title:"Return to portfolio"},h("span",{className:"brand-symbol"},"C",h("b",null,"BK")),h("span",{className:"brand-dot"},"."),h("span",{className:"brand-caption"},"PORTFOLIO STUDIO")),
       h("div",{className:"workspace-tag"},"PERSONAL WORKSPACE",h("span",null,"PRIVATE")),
       h("nav",{className:"side-nav","aria-label":"CMS sections"},NAV.map(([id,label,icon])=>h("button",{key:id,className:"nav-item"+(active===id?" active":""),onClick:()=>{setActive(id);setSearch("");}},h("span",{className:"nav-icon"},icon),label,id!=="overview"&&id!=="profile"?h("small",null,String((data[id]||[]).length).padStart(2,"0")):null))),
-      h("div",{className:"sidebar-bottom"},h("div",{className:"connection-state"},h("i",{className:session?"connected":""}),h("div",null,h("strong",null,session?"ACCOUNT CONNECTED":"LOCAL WORKSPACE"),h("small",null,session?"Authenticated session":"Publishing setup required"))),h("a",{href:"../",className:"back-link"},"↗ View live portfolio"))
+      h("div",{className:"sidebar-bottom"},h("div",{className:"connection-state"},h("i",{className:session?"connected":""}),h("div",null,h("strong",null,"PASSWORD SESSION ACTIVE"),h("small",null,"Authenticated private workspace"))),h("a",{href:"../",className:"back-link"},"↗ View live portfolio"))
     ),
     h("main",{className:"cms-main",id:"cms-main"},
       h("header",{className:"topbar"},h("div",{className:"breadcrumb"},"WORKSPACE",h("b",null,"/"),h("strong",null,activeTitle.toUpperCase())),h("div",{className:"topbar-actions"},h("span",{className:"save-state"+(dirty?" is-dirty":"")},dirty?"● DRAFT CHANGES":"✓ ALL CHANGES SAVED"),session?h("button",{className:"text-button",onClick:signOut},"Sign out"):null,h("button",{className:"icon-button theme-toggle",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼"))),
       h("section",{className:"workspace-content"},
         h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"YOUR PORTFOLIO / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish ↗"))),
-        h("div",{className:"status-strip"},h("div",{className:"status-copy"},h("i",null),h("div",null,h("strong",null,API?(session?"PUBLISHING SERVICE CONNECTED":serviceReady?"PUBLISHING SERVICE READY":"WORKER DEPLOYED · AUTH SETUP REQUIRED"):"LOCAL PREVIEW MODE"),h("small",null,API?(session?"Your authenticated session can publish validated content.":serviceReady?"Connect your authorised GitHub account to publish changes.":"The Worker is deployed. Finish the OAuth setup in CMS-SETUP.md to enable sign-in."):"The dashboard works locally. Publishing is locked until the Worker URL is configured."))),h("button",{className:"text-button",onClick:connect},session?"Reconnect account":"Connect publishing ↗")),
+        h("div",{className:"status-strip"},
+          h("div",{className:"status-copy"},
+            h("i",null),
+            h("div",null,
+              h("strong",null,API ? (session ? "PASSWORD SESSION ACTIVE" : serviceReady ? "PASSWORD LOGIN READY" : "ADMIN SERVICE NEEDS CONFIGURATION") : "LOCAL PREVIEW MODE"),
+              h("small",null,API ? (session ? "Your password-authenticated session can publish validated content." : serviceReady ? "Enter your workspace password to unlock publishing." : "Configure the Worker secrets in CMS-SETUP.md to enable password login.") : "The publishing service URL is not configured.")
+            )
+          )
+        ),
         active==="overview"?renderOverview():active==="profile"?renderProfile():renderCollection(active),
         h("footer",{className:"workspace-footer"},h("span",null,"PORTFOLIO STUDIO",h("b",null," · "),"PORTFOLIO CONTROL SYSTEM"),h("span",null,"ACCESSIBLE BY DESIGN · PRIVATE BY DEFAULT"))
       )

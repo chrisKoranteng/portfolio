@@ -1,75 +1,85 @@
-# Portfolio Studio — secure publishing setup
+# Portfolio Studio — password-only secure setup
 
-Portfolio Studio is served from the existing GitHub Pages site at:
+Portfolio Studio is served from the existing GitHub Pages site:
 
 - Dashboard: `https://chriskoranteng.github.io/portfolio/admin/`
 - Public portfolio: `https://chriskoranteng.github.io/portfolio/`
 
-The dashboard supports profile, projects, skills, learning path, experience, education, certifications and articles. Drafts are stored in the current browser session until you publish. Published content is committed to `docs/content/site.json`; GitHub Pages then serves the updated portfolio.
+The admin login is a single password that you choose and set as a Cloudflare Worker secret. There is no GitHub OAuth, GitHub sign-in button, or local-workspace bypass.
 
-## Security model
+## How authentication works
 
-- GitHub credentials and the OAuth client secret stay on the Cloudflare Worker.
-- Only the configured GitHub username can sign in.
-- The Worker accepts API requests only from the portfolio's GitHub Pages origin.
-- OAuth state is random, short-lived and single-use.
-- Sessions are random, hashed before storage, short-lived (8 hours) and held in Cloudflare KV.
-- Publishing is rate-limited and the complete content document is validated server-side.
-- The repository is public. Anything published in `docs/content/site.json` is public. Do not store private drafts, personal secrets or private contact details there.
-- The OAuth App requests `public_repo`, which is broader than repository-only access. The account allowlist reduces who can use the CMS, but the token itself can write to public repositories available to that GitHub account. A GitHub App installed only on this repository is the preferred least-privilege upgrade.
+- You enter your password on the Portfolio Studio login page.
+- The Cloudflare Worker verifies it server-side. The password is never embedded in the website, sent to GitHub, or stored in browser storage.
+- A random session token is issued after successful login. It is held only in page memory, and its hash is stored in Cloudflare KV.
+- Sessions expire after 8 hours. Refreshing the admin page clears the in-memory token, so you must enter the password again.
+- Login attempts are rate-limited per IP. The publishing API also checks the exact portfolio origin, validates the complete content document, and rate-limits publishing.
+- The GitHub publishing token stays in Cloudflare Worker secrets. It is not exposed to the browser.
 
-## 1. Create a GitHub OAuth App
+## 1. Configure the Cloudflare Worker
 
-In GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**.
+Use the existing Portfolio Studio Worker:
 
-Use these values:
+- Worker name: `architect-cms`
+- Worker URL: `https://architect-cms.quicklist-preview.workers.dev`
+- KV binding: `SESSIONS` (the existing Portfolio Studio session namespace)
 
-- Application name: `Portfolio Studio`
-- Homepage URL: `https://chriskoranteng.github.io/portfolio/`
-- Authorization callback URL: `https://YOUR-WORKER.workers.dev/auth/callback`
+Do not point this dashboard at the Quicklist application or its database.
 
-Copy the Client ID. Keep the Client Secret private; never commit it or paste it into the dashboard.
+In Cloudflare, open **Workers & Pages → architect-cms → Settings → Variables and Secrets**.
 
-## 2. Create the Cloudflare Worker and KV namespace
+### Add these plain-text variables
 
-Create a Worker named `architect-cms` and a KV namespace named `ARCHITECT_CMS_SESSIONS`. Bind the KV namespace to the Worker using the binding name `SESSIONS`.
-
-Set these Worker variables:
-
-- `GITHUB_CLIENT_ID` — OAuth App client ID
-- `GITHUB_CALLBACK_URL` — full Worker URL ending in `/auth/callback`
 - `GITHUB_REPOSITORY` — `chrisKoranteng/portfolio`
 - `GITHUB_BRANCH` — `main`
-- `ADMIN_GITHUB_LOGIN` — your exact GitHub username
-- `ADMIN_RETURN_URL` — `https://chriskoranteng.github.io/portfolio/admin/`
 
-Add `GITHUB_CLIENT_SECRET` as a **Worker secret**, not a plain-text variable.
+### Add these as Worker secrets
 
-The Worker should be deployed to a dedicated `workers.dev` URL. Do not reuse the Quicklist Worker or its KV namespace.
+**`ADMIN_PASSWORD`**
 
-## 3. Connect the dashboard
+- Set this to a unique passphrase that only you know.
+- Use at least 8 characters. Because this is a shorter minimum for an account that can publish to your public site, choose a unique password that is difficult to guess and keep login rate-limiting enabled.
+- Do not reuse your GitHub password or another important account password.
+- Do not paste it into ChatGPT, source files, GitHub commits, or the public dashboard.
 
-Edit `docs/admin/config.js` and set `window.CMS_API_URL` to the deployed Worker origin, for example:
+**`GITHUB_TOKEN`**
 
-```js
-window.CMS_API_URL = "https://architect-cms.YOUR-SUBDOMAIN.workers.dev";
-```
+Create a GitHub fine-grained personal access token for the `chrisKoranteng/portfolio` repository only:
 
-Do not add a trailing slash and do not put secrets in this file. Deploy the updated GitHub Pages site.
+- Repository access: **Only select repositories** → `portfolio`
+- Repository permissions: **Contents: Read and write**
+- Do not grant unrelated permissions.
+- Give the token an expiry and rotate it when it expires.
 
-## 4. Sign in and publish
+Add the token as the Worker secret named `GITHUB_TOKEN`. The token is only used by the Worker to read and publish `docs/content/site.json`; it is never sent to the browser.
+
+You do not need to create a GitHub OAuth App or configure OAuth callback URLs, client IDs, client secrets, or an authorised GitHub username.
+
+## 2. Confirm the Worker configuration
+
+The Worker needs all of the following before the login button is enabled:
+
+- `ADMIN_PASSWORD` secret
+- `GITHUB_TOKEN` secret
+- `GITHUB_REPOSITORY` set to `chrisKoranteng/portfolio`
+- `SESSIONS` KV binding
+
+The existing Worker URL is already referenced in `docs/admin/config.js`. Do not put either secret in that file.
+
+## 3. Sign in and publish
 
 1. Open `/portfolio/admin/`.
-2. Choose **Connect publishing**.
-3. Sign in using the GitHub account listed in `ADMIN_GITHUB_LOGIN`.
-4. Edit content, save a local draft and use Preview to inspect it.
-5. Choose **Publish** when ready.
+2. Enter the password you configured as `ADMIN_PASSWORD`.
+3. Edit your portfolio content and use Preview.
+4. Choose **Publish** when you are ready.
 
-Publishing creates a commit to `main`. GitHub Pages then updates the public portfolio. The Worker only writes the validated content JSON; it does not upload media or change site code.
+Publishing updates only `docs/content/site.json` on the configured branch. GitHub Pages then deploys the updated public portfolio.
 
-## Current boundaries
+## Security and privacy boundaries
 
-- Media uploads are not enabled.
-- Drafts remain in the current browser session and are not stored as private server-side content.
-- Published content is public by design.
-- The dashboard uses the existing static React/ES-module approach, so the public portfolio remains a static GitHub Pages site.
+- The admin interface is a static page, so its HTML, CSS, and JavaScript are publicly downloadable. The password does not make those files private; the Worker independently protects every read/write publishing API request.
+- The admin password and GitHub token must remain Worker secrets.
+- The session token is kept in memory only, not localStorage or sessionStorage. Signing out revokes it; refreshing the page requires signing in again.
+- Drafts saved in this browser are not a private server-side backup. Anything published in `docs/content/site.json` is public.
+- Do not put private notes, passwords, API keys, or sensitive personal details in portfolio content.
+- Keep the Worker and KV namespace dedicated to Portfolio Studio. Do not reuse Quicklist credentials or storage.

@@ -60,17 +60,25 @@ html[data-theme=dark] .toast{background:#e7edf7;color:#09162b}
 .login-description{max-width:420px;margin:22px 0 0;color:var(--cms-muted);font-size:.94rem;line-height:1.85}
 .login-card{padding:clamp(26px,4vw,42px);border:1px solid var(--cms-line);border-radius:12px;background:color-mix(in srgb,var(--cms-panel) 92%,transparent);box-shadow:var(--cms-shadow)}
 .login-card-mark{font:800 1.15rem Manrope,sans-serif;letter-spacing:-.09em;margin-bottom:30px}.login-card .eyebrow{margin:0 0 9px}.login-card h2{font:600 2rem Manrope,sans-serif;letter-spacing:-.06em;margin:0}.login-card-copy{font-size:.82rem;line-height:1.7;color:var(--cms-muted);margin:10px 0 25px}
-.github-login-button,.local-login-button{width:100%;min-height:50px;border-radius:6px;font:600 .78rem Manrope,sans-serif;cursor:pointer;transition:transform .2s var(--cms-ease),background .2s var(--cms-ease),border-color .2s var(--cms-ease)}
-.github-login-button{display:flex;align-items:center;justify-content:center;gap:11px;border:1px solid #2b1d1a;background:#2b1d1a;color:#fff7ef}.github-login-button:hover:not(:disabled){transform:translateY(-2px);background:#49332b}.github-login-button:disabled{opacity:.58;cursor:not-allowed}.github-mark{font-size:1.15rem;line-height:1}
 .login-setup-note{display:grid;gap:5px;margin-top:12px;padding:12px 13px;border:1px solid rgba(169,120,88,.28);border-radius:6px;background:rgba(169,120,88,.07);font-size:.7rem;line-height:1.55;color:var(--cms-muted)}.login-setup-note strong{color:var(--cms-ink)}.login-setup-note a{color:var(--cms-accent);font-weight:700;text-decoration:none}
-.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--cms-soft);font:500 .56rem "DM Mono",monospace;letter-spacing:.15em}.login-divider:before,.login-divider:after{content:"";height:1px;flex:1;background:var(--cms-line)}
-.local-login-button{border:1px solid var(--cms-line);background:transparent;color:var(--cms-ink)}.local-login-button:hover{border-color:var(--cms-accent);background:rgba(169,120,88,.06)}
 .login-local-note{margin:10px 0 0;color:var(--cms-soft);font-size:.66rem;line-height:1.6;text-align:center}
 .login-security{display:flex;align-items:flex-start;gap:10px;margin-top:25px;padding-top:20px;border-top:1px solid var(--cms-line)}.login-lock{flex:none;color:var(--cms-sage);font-size:1.1rem}.login-security p{margin:0;color:var(--cms-muted);font-size:.66rem;line-height:1.65}
 .login-footer{width:min(1440px,100%);margin:0 auto;display:flex;justify-content:space-between;gap:14px;padding-top:18px;border-top:1px solid var(--cms-line);font:500 .53rem "DM Mono",monospace;letter-spacing:.12em;color:var(--cms-soft)}.login-footer a{color:var(--cms-accent);text-decoration:none}
 .login-screen button:focus-visible,.login-screen a:focus-visible{outline:3px solid var(--cms-sage);outline-offset:4px}
 html[data-theme=dark] .login-screen{background:radial-gradient(ellipse at 14% 52%,rgba(83,133,190,.16),transparent 34rem),radial-gradient(ellipse at 90% 10%,rgba(145,178,216,.1),transparent 28rem),var(--cms-paper)}
-html[data-theme=dark] .github-login-button{background:#e7edf7;color:#09162b;border-color:#e7edf7}html[data-theme=dark] .github-login-button:hover:not(:disabled){background:#c9d8e9}
 @media(max-width:800px){.login-layout{grid-template-columns:1fr;gap:35px;max-width:540px;padding:48px 0}.login-story{max-width:none}.login-emblem{width:84px;height:84px}.login-index{margin-top:17px}.login-story h1{font-size:clamp(2.7rem,10vw,4rem)}.login-description{margin-top:14px}.login-footer{flex-wrap:wrap}.login-footer span:nth-child(2){display:none}}
 @media(max-width:440px){.login-screen{padding:18px 18px 14px}.login-layout{padding:38px 0}.login-card{padding:24px 20px}.login-footer{font-size:.48rem}}
 @media(prefers-reduced-motion:reduce){.login-screen *{transition:none!important}}
+
+/* Password-only Portfolio Studio sign-in */
+.password-login-form{display:grid;gap:14px}
+.password-field{gap:8px}
+.password-field input{width:100%;min-height:48px;padding:12px 13px;border:1px solid var(--cms-line);border-radius:6px;background:rgba(255,255,255,.62);color:var(--cms-ink);font-size:.82rem}
+.password-field input::placeholder{color:var(--cms-soft)}
+.password-login-button{width:100%;min-height:50px;padding:0 16px;border:1px solid #3b2723;border-radius:6px;background:#3b2723;color:#fff7ef;font:700 .78rem Manrope,sans-serif;cursor:pointer;transition:transform .2s var(--cms-ease),background .2s var(--cms-ease)}
+.password-login-button:hover:not(:disabled){transform:translateY(-2px);background:#5b3d34}
+.password-login-button:disabled{opacity:.55;cursor:not-allowed}
+.login-error{margin:0;padding:10px 12px;border:1px solid rgba(164,83,65,.32);border-radius:5px;background:rgba(164,83,65,.08);color:#a45341;font-size:.72rem;line-height:1.5}
+html[data-theme=dark] .password-field input{background:rgba(4,13,27,.46);color:var(--cms-ink)}
+html[data-theme=dark] .password-login-button{background:#e7edf7;color:#09162b;border-color:#e7edf7}
+html[data-theme=dark] .password-login-button:hover:not(:disabled){background:#c9d8e9}
