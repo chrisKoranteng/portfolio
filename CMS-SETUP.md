@@ -38,7 +38,7 @@ In Cloudflare, open **Workers & Pages → architect-cms → Settings → Variabl
 **`ADMIN_PASSWORD`**
 
 - Set this to a unique passphrase that only you know.
-- Use at least 14 characters; a longer, randomly generated passphrase is preferable.
+- Use at least 8 characters. Because this is a shorter minimum for an account that can publish to your public site, choose a unique password that is difficult to guess and keep login rate-limiting enabled.
 - Do not reuse your GitHub password or another important account password.
 - Do not paste it into ChatGPT, source files, GitHub commits, or the public dashboard.
 
