@@ -63,7 +63,6 @@ function App() {
   const [editor,setEditor] = useState(null);
   const [form,setForm] = useState({});
   const [session,setSession] = useState(null);
-  const [account,setAccount] = useState("");
   const [serviceReady,setServiceReady] = useState(false);
   const [dirty,setDirty] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -113,7 +112,6 @@ function App() {
         setData({...clone(EMPTY),...remote.content,profile:{...EMPTY.profile,...(remote.content.profile||{})}});
         setDirty(false);
         sessionStorage.removeItem(DRAFT_KEY);
-        setAccount("Connected");
         notify("Publishing account connected.");
       }).catch(()=>{if(!cancelled)notify("Could not load the publishing account. Check the Worker setup.");});
     return()=>{cancelled=true;};
@@ -183,6 +181,7 @@ function App() {
     finally{setBusy(false);}
   }
   function connect(){if(!API){notify("The publishing Worker URL has not been configured yet.");return;}if(!serviceReady){notify("Publishing authentication is not configured yet. Complete CMS-SETUP.md first.");return;}location.href=API+"/auth/login";}
+  async function signOut(){if(!session)return;try{await fetch(API+"/api/session",{method:"DELETE",headers:{Authorization:"Bearer "+session}});}catch(_){}setSession(null);notify("Signed out of the publishing service.");}
   function previewDraft(){setPreview(true);}
   function setField(key,value){setForm(current=>({...current,[key]:value}));}
   const counts=useMemo(()=>data?Object.keys(COLLECTIONS).reduce((out,key)=>{out[key]=(data[key]||[]).length;return out;},{}):{},[data]);
@@ -274,7 +273,7 @@ function App() {
       h("div",{className:"sidebar-bottom"},h("div",{className:"connection-state"},h("i",{className:session?"connected":""}),h("div",null,h("strong",null,session?"ACCOUNT CONNECTED":"LOCAL WORKSPACE"),h("small",null,session?"Authenticated session":"Publishing setup required"))),h("a",{href:"../",className:"back-link"},"↗ View live portfolio"))
     ),
     h("main",{className:"cms-main",id:"cms-main"},
-      h("header",{className:"topbar"},h("div",{className:"breadcrumb"},"WORKSPACE",h("b",null,"/"),h("strong",null,activeTitle.toUpperCase())),h("div",{className:"topbar-actions"},h("span",{className:"save-state"+(dirty?" is-dirty":"")},dirty?"● DRAFT CHANGES":"✓ ALL CHANGES SAVED"),h("button",{className:"icon-button theme-toggle",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼"))),
+      h("header",{className:"topbar"},h("div",{className:"breadcrumb"},"WORKSPACE",h("b",null,"/"),h("strong",null,activeTitle.toUpperCase())),h("div",{className:"topbar-actions"},h("span",{className:"save-state"+(dirty?" is-dirty":"")},dirty?"● DRAFT CHANGES":"✓ ALL CHANGES SAVED"),session?h("button",{className:"text-button",onClick:signOut},"Sign out"):null,h("button",{className:"icon-button theme-toggle",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼"))),
       h("section",{className:"workspace-content"},
         h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"THE ARCHITECT / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish ↗"))),
         h("div",{className:"status-strip"},h("div",{className:"status-copy"},h("i",null),h("div",null,h("strong",null,API?(session?"PUBLISHING SERVICE CONNECTED":serviceReady?"PUBLISHING SERVICE READY":"WORKER DEPLOYED · AUTH SETUP REQUIRED"):"LOCAL PREVIEW MODE"),h("small",null,API?(session?"Your authenticated session can publish validated content.":serviceReady?"Connect your authorised GitHub account to publish changes.":"The Worker is deployed. Finish the OAuth setup in CMS-SETUP.md to enable sign-in."):"The dashboard works locally. Publishing is locked until the Worker URL is configured."))),h("button",{className:"text-button",onClick:connect},session?"Reconnect account":"Connect publishing ↗")),
