@@ -12,7 +12,7 @@ function cors(request) {
   if(origin!==ADMIN_ORIGIN)return null;
   return {
     "Access-Control-Allow-Origin":ADMIN_ORIGIN,
-    "Access-Control-Allow-Methods":"GET, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods":"GET, POST, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers":"Authorization, Content-Type",
     "Access-Control-Max-Age":"86400",
     "Cache-Control":"no-store",
@@ -28,9 +28,15 @@ async function digest(value) {
   return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
 }
 function configured(env) {
-  return Boolean(env.GITHUB_CLIENT_ID&&env.GITHUB_CLIENT_SECRET&&env.GITHUB_CALLBACK_URL&&
-    env.GITHUB_REPOSITORY==="chrisKoranteng/portfolio"&&env.ADMIN_GITHUB_LOGIN&&
-    env.ADMIN_RETURN_URL===ADMIN_ORIGIN+"/portfolio/admin/"&&env.SESSIONS);
+  return Boolean(typeof env.ADMIN_PASSWORD==="string"&&env.ADMIN_PASSWORD.length>=14&&
+    env.GITHUB_TOKEN&&env.GITHUB_REPOSITORY==="chrisKoranteng/portfolio"&&env.SESSIONS);
+}
+function constantTimeEqual(a,b) {
+  const left=encoder.encode(String(a)),right=encoder.encode(String(b));
+  let diff=left.length^right.length;
+  const length=Math.max(left.length,right.length);
+  for(let i=0;i<length;i++)diff|=(left[i]||0)^(right[i]||0);
+  return diff===0;
 }
 async function rateLimit(env,key,limit=12,windowSeconds=600) {
   const now=Math.floor(Date.now()/1000);
@@ -125,39 +131,22 @@ export default {
       const headers=cors(request);
       return headers?new Response(null,{status:204,headers}):new Response(null,{status:403});
     }
-    if(url.pathname==="/health"&&request.method==="GET"){const healthHeaders=cors(request);return json({ok:true,service:"architect-cms",publishingConfigured:configured(env)},200,healthHeaders||{});}
-    if(url.pathname==="/auth/login"&&request.method==="GET"){
-      if(!configured(env))return new Response("Publishing setup is incomplete. Follow CMS-SETUP.md.",{status:503});
+    if(url.pathname==="/health"&&request.method==="GET"){const healthHeaders=cors(request);return json({ok:true,service:"portfolio-studio",publishingConfigured:configured(env)},200,healthHeaders||{});}
+    if(url.pathname==="/auth/login"&&request.method==="POST"){
+      const headers=cors(request);
+      if(!headers||origin!==ADMIN_ORIGIN)return json({error:"Origin not allowed."},403);
+      if(!configured(env))return json({error:"Admin authentication and publishing are not configured yet."},503,headers);
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
-      if(!await rateLimit(env,"login:"+ip,10,600))return new Response("Too many sign-in attempts. Try again later.",{status:429});
-      const state=randomToken(24);
-      await env.SESSIONS.put("oauth:"+state,JSON.stringify({created:Date.now()}),{expirationTtl:600});
-      const target=new URL("https://github.com/login/oauth/authorize");
-      target.searchParams.set("client_id",env.GITHUB_CLIENT_ID);
-      target.searchParams.set("redirect_uri",env.GITHUB_CALLBACK_URL);
-      target.searchParams.set("scope","public_repo");
-      target.searchParams.set("state",state);
-      return Response.redirect(target.toString(),302);
-    }
-    if(url.pathname==="/auth/callback"&&request.method==="GET"){
-      if(!configured(env))return new Response("Publishing setup is incomplete.",{status:503});
-      const code=url.searchParams.get("code"),state=url.searchParams.get("state");
-      if(!code||!state||!await env.SESSIONS.get("oauth:"+state))return new Response("Invalid or expired sign-in request.",{status:400});
-      await env.SESSIONS.delete("oauth:"+state);
-      const tokenResponse=await fetch("https://github.com/login/oauth/access_token",{
-        method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},
-        body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:env.GITHUB_CALLBACK_URL})
-      });
-      if(!tokenResponse.ok)return new Response("GitHub sign-in failed.",{status:401});
-      const tokenData=await tokenResponse.json();
-      if(!tokenData.access_token)return new Response("GitHub sign-in failed.",{status:401});
-      const userResponse=await github("/user",tokenData.access_token);
-      if(!userResponse.ok)return new Response("Could not verify GitHub identity.",{status:401});
-      const user=await userResponse.json();
-      if((user.login||"").toLowerCase()!==(env.ADMIN_GITHUB_LOGIN||"").toLowerCase())return new Response("This GitHub account is not authorised.",{status:403});
-      const session=randomToken(32),key="session:"+await digest(session);
-      await env.SESSIONS.put(key,JSON.stringify({accessToken:tokenData.access_token,login:user.login,expiresAt:Date.now()+28800000}),{expirationTtl:28800});
-      return Response.redirect(env.ADMIN_RETURN_URL+"#session="+session,302);
+      if(!await rateLimit(env,"password-login:"+ip,5,900))return json({error:"Too many attempts. Try again in 15 minutes."},429,headers);
+      const length=Number(request.headers.get("Content-Length")||0);
+      if(length>4096)return json({error:"Request is too large."},413,headers);
+      let body;
+      try{body=await request.json();}catch(_){return json({error:"Invalid request."},400,headers);}
+      if(!body||typeof body.password!=="string"||!constantTimeEqual(body.password,env.ADMIN_PASSWORD))
+        return json({error:"That password is not correct."},401,headers);
+      const token=randomToken(32),key="session:"+await digest(token);
+      await env.SESSIONS.put(key,JSON.stringify({expiresAt:Date.now()+28800000}),{expirationTtl:28800});
+      return json({authenticated:true,token,expiresIn:28800},200,headers);
     }
     if(url.pathname.startsWith("/api/")){
       const headers=cors(request);
@@ -177,16 +166,16 @@ export default {
       if(url.pathname==="/api/content"&&request.method==="PUT"){
         const size=Number(request.headers.get("Content-Length")||0);
         if(size>MAX_CONTENT_BYTES)return json({error:"Content is too large."},413,headers);
-        if(!await rateLimit(env,"publish:"+session.login,8,600))return json({error:"Publishing rate limit reached. Try again later."},429,headers);
+        if(!await rateLimit(env,"publish:"+session.key,8,600))return json({error:"Publishing rate limit reached. Try again later."},429,headers);
         let content;
         try{content=await request.json();}catch(_){return json({error:"Invalid JSON."},400,headers);}
         if(!validContent(content))return json({error:"Content failed validation."},422,headers);
         try{
-          const current=await getGithubContent(env,session.accessToken);
+          const current=await getGithubContent(env,env.GITHUB_TOKEN);
           const path="/repos/"+env.GITHUB_REPOSITORY+"/contents/"+CONTENT_PATH;
           const encoded=encodeBase64(JSON.stringify(content,null,2)+"\n");
-          const saved=await github(path,session.accessToken,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-            message:"Publish portfolio content from Architect CMS",
+          const saved=await github(path,env.GITHUB_TOKEN,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+            message:"Publish portfolio content from Portfolio Studio",
             content:encoded,
             sha:current.sha,
             branch:env.GITHUB_BRANCH||"main"
