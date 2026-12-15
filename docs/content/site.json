@@ -3,29 +3,27 @@
   "profile": {
     "name": "Chris Bram Koranteng",
     "role": "AI/ML Engineer in Training",
-    "subtitle": "Computer Science Student"
+    "subtitle": "Computer Science Student",
+    "bio": "I’m a Computer Science student at the University of Energy and Natural Resources, building toward a career in AI and machine learning. I enjoy turning concepts into working software, sharing my Python practice, and understanding the systems behind intelligent applications. My interests span machine learning, AI agents, cybersecurity and responsible software engineering."
   },
   "projects": [
     {
       "id": "upcode",
       "category": "AI APPLICATION",
       "status": "Live project",
-      "title": "Upcode",
-      "description": "A hobbyist AI assistant that connects a conversational interface to Python utilities through Gemini function calling and a FastAPI backend.",
+      "title": "Upcode — Gemini Function-Calling Agent",
+      "description": "A Python AI agent that connects Gemini function calling to nine custom utilities through a FastAPI backend, with /chat and /functions endpoints and a web-based interface.",
       "challenge": "Build an assistant that can do more than generate text by connecting natural-language requests to useful application functions.",
-      "approach": "Integrated Gemini function calling with a FastAPI backend and a curated set of Python utilities, then built an installable web interface.",
+      "approach": "Built a Python agent around Google's Gemini API and function calling, integrated nine custom functions, exposed them through FastAPI endpoints, and connected the backend to a web interface.",
       "result": "AI tool integration, API design, prompt-to-tool workflows and turning an AI experiment into a usable application.",
       "tags": [
         "Python",
-        "AI agent",
-        "Gemini function calling",
-        "FastAPI"
+        "Google Gemini API",
+        "Function calling",
+        "FastAPI",
+        "Gradio"
       ],
       "links": [
-        {
-          "label": "Try Upcode live",
-          "url": "https://chrisKoranteng.github.io/first-agent/"
-        },
         {
           "label": "View source code",
           "url": "https://github.com/chrisKoranteng/first-agent"
@@ -108,6 +106,98 @@
         }
       ],
       "featured": false
+    },
+    {
+      "id": "bpe-compressor",
+      "category": "ALGORITHMS / TEXT PROCESSING",
+      "status": "Python implementation",
+      "title": "Byte Pair Encoding Text Compressor",
+      "description": "A Python implementation of Byte Pair Encoding that repeatedly merges the most frequent adjacent character pairs into tokens.",
+      "challenge": "Explore how repeated pair merging can represent recurring patterns in text.",
+      "approach": "Implemented iterative frequency counting and pair merging, with test cases to observe how the token sequence changes during compression.",
+      "result": "A hands-on algorithm exercise connecting text processing, tokenisation and the ideas behind subword vocabularies.",
+      "tags": [
+        "Python",
+        "Algorithms",
+        "Text processing",
+        "Tokenisation"
+      ],
+      "links": [
+        {
+          "label": "Find the BPE gist",
+          "url": "https://github.com/chrisKoranteng"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "grid-walker",
+      "category": "PYTHON / PROBLEM SOLVING",
+      "status": "Function exercise",
+      "title": "Grid Walker — Path & Distance Tracker",
+      "description": "A Python function that simulates movement on a two-dimensional grid from a path of U/D/L/R directions.",
+      "challenge": "Track more than a final coordinate: also calculate distance, visited positions and the furthest point reached.",
+      "approach": "Processed each direction in sequence while maintaining coordinates, a set of visited positions, Manhattan distance and maximum distance.",
+      "result": "A compact exercise in state tracking, coordinate systems, sets and algorithmic reasoning.",
+      "tags": [
+        "Python",
+        "Functions",
+        "Coordinates",
+        "Sets"
+      ],
+      "links": [
+        {
+          "label": "Find the Grid Walker gist",
+          "url": "https://github.com/chrisKoranteng"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "caesar-cipher",
+      "category": "PYTHON / CLASSICAL CRYPTOGRAPHY",
+      "status": "Learning project",
+      "title": "Caesar Cipher Encoder & Decoder",
+      "description": "A Python implementation of the Caesar cipher for shifting alphabetic characters to encode and decode text.",
+      "challenge": "Build a clear, reversible text transformation and explore how a simple substitution cipher works.",
+      "approach": "Implemented letter shifting and a companion brute-force exercise that tests possible shifts against readable output.",
+      "result": "Practice with strings, character handling, modular arithmetic and introductory cryptography concepts.",
+      "tags": [
+        "Python",
+        "Strings",
+        "Modular arithmetic",
+        "Cryptography"
+      ],
+      "links": [
+        {
+          "label": "Explore my Python projects",
+          "url": "https://github.com/chrisKoranteng"
+        }
+      ],
+      "featured": false
+    },
+    {
+      "id": "palindrome-tester",
+      "category": "PYTHON / CLI",
+      "status": "Command-line tool",
+      "title": "Palindrome Tester",
+      "description": "An interactive command-line program that checks whether a word reads the same forwards and backwards, with input cleaning and a menu-driven loop.",
+      "challenge": "Make a small string-checking program usable through a simple repeatable command-line interaction.",
+      "approach": "Normalised user input, compared the cleaned text with its reverse, and wrapped the check in a menu-driven loop.",
+      "result": "Practice with strings, input handling, loops and small command-line program structure.",
+      "tags": [
+        "Python",
+        "CLI",
+        "Strings",
+        "Input handling"
+      ],
+      "links": [
+        {
+          "label": "Explore my Python projects",
+          "url": "https://github.com/chrisKoranteng"
+        }
+      ],
+      "featured": false
     }
   ],
   "skills": [
@@ -119,7 +209,7 @@
         "C++",
         "Java"
       ],
-      "note": "Core programming practice and coursework."
+      "note": "Programming practice and university coursework."
     },
     {
       "id": "machine-learning",
@@ -128,31 +218,47 @@
         "Decision Trees",
         "Logistic Regression",
         "K-Means",
-        "Scikit-learn"
+        "Scikit-learn",
+        "Pandas",
+        "NumPy"
       ],
-      "note": "Foundational supervised and unsupervised learning."
+      "note": "Foundational supervised and unsupervised learning, preprocessing and model evaluation."
     },
     {
       "id": "ai-applications",
       "group": "AI applications",
       "items": [
         "Prompt Engineering",
+        "Google Gemini API",
+        "Function Calling",
         "FastAPI",
         "AI Agents",
-        "Neural Networks"
+        "Neural Networks",
+        "PyTorch (learning)"
       ],
-      "note": "Building practical AI-powered applications."
+      "note": "Building practical AI applications and developing deeper ML foundations."
     },
     {
-      "id": "tools",
-      "group": "Tools and data",
+      "id": "systems-tools",
+      "group": "Systems & developer tools",
       "items": [
         "Git & GitHub",
-        "NumPy",
-        "Pandas",
-        "SQL"
+        "Linux",
+        "Basic Bash",
+        "SQL",
+        "Networking Fundamentals"
       ],
-      "note": "Development tools, data handling and databases."
+      "note": "Development workflow, command-line and database foundations."
+    },
+    {
+      "id": "cybersecurity",
+      "group": "Cybersecurity foundations",
+      "items": [
+        "SIEM Tool Usage",
+        "Intrusion Detection Systems (IDS)",
+        "Security Monitoring"
+      ],
+      "note": "Foundational knowledge developed through the Google Cybersecurity Professional Certificate."
     }
   ],
   "learningPath": [
@@ -209,17 +315,106 @@
       ]
     }
   ],
-  "experience": [],
+  "experience": [
+    {
+      "id": "ufs-rumble-speaker",
+      "role": "Speaker — UFS Rumble 2026",
+      "organisation": "UENR Forensic Society",
+      "period": "2026",
+      "description": "Participated as a speaker at the UENR Forensic Society's UFS Rumble."
+    },
+    {
+      "id": "credit-union-president",
+      "role": "Credit Union President",
+      "organisation": "St. Francis Xavier Minor Seminary",
+      "period": "2024 – 2025",
+      "description": "Elected student leadership role."
+    },
+    {
+      "id": "moot-court-secretary",
+      "role": "Moot Court Secretary",
+      "organisation": "St. Francis Xavier Minor Seminary",
+      "period": "2024 – 2025",
+      "description": "Student leadership and administrative role."
+    },
+    {
+      "id": "youth-parliament-clerk",
+      "role": "Youth Parliament Clerk",
+      "organisation": "St. Francis Xavier Minor Seminary",
+      "period": "2024 – 2025",
+      "description": "Student leadership role supporting youth parliament activities."
+    },
+    {
+      "id": "ncce-vice-president",
+      "role": "NCCE Club Vice President",
+      "organisation": "St. Francis Xavier Minor Seminary",
+      "period": "2024 – 2025",
+      "description": "Student club leadership role."
+    },
+    {
+      "id": "library-representative",
+      "role": "Library Representative",
+      "organisation": "St. Francis Xavier Minor Seminary",
+      "period": "2023 – 2025",
+      "description": "Student representative role."
+    },
+    {
+      "id": "sacristan",
+      "role": "Sacristan",
+      "organisation": "St. Francis Xavier Minor Seminary",
+      "period": "2023 – 2025",
+      "description": "School service responsibility."
+    },
+    {
+      "id": "assistant-senior-prefect",
+      "role": "Assistant Senior Prefect",
+      "organisation": "Star of God JHS",
+      "period": "2021 – 2022",
+      "description": "Junior high school student leadership role."
+    }
+  ],
   "education": [
     {
       "id": "uenr-computer-science",
       "qualification": "BSc Computer Science",
       "institution": "University of Energy and Natural Resources (UENR)",
-      "period": "In progress",
-      "details": "Undergraduate study with a growing focus on AI, machine learning and software engineering.",
+      "period": "2025 – Present · Level 200",
+      "details": "Undergraduate study covering programming, computer systems, data communications, databases, software analysis and design, mathematics and computer science foundations. Current interests include AI, machine learning and software engineering.",
+      "url": ""
+    },
+    {
+      "id": "nextpath-ai-ml",
+      "qualification": "AI & Machine Learning Track · Cohort 1",
+      "institution": "NextPath Ghana",
+      "period": "In progress (as listed on CV)",
+      "details": "Practical introduction to machine learning and AI concepts, including classification, clustering and introductory neural-network experimentation.",
+      "url": ""
+    },
+    {
+      "id": "st-francis",
+      "qualification": "Senior High School",
+      "institution": "St. Francis Xavier Minor Seminary",
+      "period": "2023 – 2025",
+      "details": "Senior high school education.",
+      "url": ""
+    },
+    {
+      "id": "star-of-god",
+      "qualification": "Junior High School",
+      "institution": "Star of God JHS",
+      "period": "2020 – 2022",
+      "details": "Junior high school education.",
       "url": ""
     }
   ],
-  "certifications": [],
+  "certifications": [
+    {
+      "id": "google-cybersecurity",
+      "name": "Google Cybersecurity Professional Certificate",
+      "issuer": "Google · Coursera",
+      "date": "June 2026 · 8 courses",
+      "url": "https://coursera.org/verify/professional-cert/62PNPV558F3Y"
+    }
+  ],
   "articles": []
 }
