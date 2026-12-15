@@ -1,2 +1,2 @@
-// Set this to the deployed Cloudflare Worker origin. Keep this file free of secrets.
-window.CMS_API_URL = "";
+// Public Worker origin only. Never place OAuth secrets or GitHub tokens in this file.
+window.CMS_API_URL = "https://architect-cms.quicklist-preview.workers.dev";
