@@ -3,7 +3,12 @@
   "profile": {
     "name": "Chris Bram Koranteng",
     "role": "AI/ML Engineer in Training",
-    "subtitle": "Computer Science Student"
+    "subtitle": "Computer Science Student",
+    "bio": "",
+    "location": "Ghana",
+    "github": "https://github.com/chrisKoranteng",
+    "linkedin": "https://www.linkedin.com/in/chris-bram-k-5343683b8/",
+    "email": "ckkoranteng16@gmail.com"
   },
   "projects": [
     {
