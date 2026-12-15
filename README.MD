@@ -1,45 +1,45 @@
 # Personal Portfolio Website
 
-A personal portfolio website showcasing my projects, technical skills, and development journey as a Machine Learning Engineer in Training.
+A personal portfolio showcasing selected software projects, technical skills, learning and professional development as an AI/ML Engineer in Training.
 
 ## Overview
 
-This website serves as a central place to explore my technical work, machine learning projects, AI development projects, and professional background.
+The site is a cinematic, responsive portfolio with an interactive Three.js neural-network hero, a React-powered content experience, and a custom content-management workflow.
 
-## Built With
+## Architecture
 
-- HTML5
-- CSS3
-- JavaScript
+- **Public site:** static React modules, Three.js, HTML and CSS under `docs/`.
+- **Content:** `docs/content/site.json` is the structured source for public profile and portfolio content.
+- **CMS:** `docs/admin/` contains the React-based Architect CMS dashboard.
+- **Publishing API:** `worker/index.js` is a Cloudflare Worker that handles GitHub OAuth sessions and validated content publishing.
+- **Hosting:** GitHub Pages serves the public site from the `main` branch and `/docs` directory.
 
-## Project Structure
+## CMS capabilities
 
-```text
-portfolio/
-├── docs/
-│   ├── index.html
-│   └── style.css
-├── backend/
-│   └── script.js
-├── .gitignore
-└── README.md
-```
+The Architect CMS supports:
 
-## Featured Projects
+- Profile and professional links
+- Projects and case studies
+- Skill groups and learning path
+- Experience and education
+- Certifications
+- Articles and technical notes
+- Local draft saving and a draft preview
+- Authenticated publishing to the GitHub content file
 
-### 1. Gemini Function-Calling Agent
+Open the dashboard at `/portfolio/admin/`. Publishing requires the one-time Cloudflare and GitHub OAuth configuration described in [CMS-SETUP.md](CMS-SETUP.md). The dashboard remains in local preview mode until that setup is complete.
 
-An AI agent project exploring function calling and the integration of external functions with a Large Language Model (LLM).
+## Privacy and security
 
-### 2. Telco Customer Churn Prediction
+The CMS keeps OAuth secrets on the Cloudflare Worker, restricts sign-in to the configured GitHub account, validates content before publishing and applies request limits. Published content is public because this site is hosted on a public GitHub Pages repository. Do not publish private information.
 
-A machine learning project investigating how preprocessing techniques affect customer churn classification using Decision Tree and Logistic Regression models.
+Media uploads and private server-side drafts are not enabled.
 
 ## Deployment
 
-The website is deployed using **GitHub Pages**, with the `main` branch and `/docs` folder as the publishing source.
+The portfolio is hosted with GitHub Pages using the `main` branch and `/docs` directory. The publishing Worker is deployed separately on Cloudflare Workers.
 
 ## Author
 
 **Chris Bram Koranteng**  
-Machine Learning Engineer in Training
+AI/ML Engineer in Training · Computer Science Student
