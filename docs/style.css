@@ -317,3 +317,16 @@ html[data-theme=dark] .site-loader{background:#09162b;color:#e7edf7}
 html[data-theme=dark] .journey-section{background:linear-gradient(135deg,#10213c,#0c1a31 65%,#141d39)}
 html[data-theme=dark] .journey-panel{background:rgba(15,31,55,.7);border-color:var(--line)}
 @media(max-width:760px){.journey-grid{grid-template-columns:1fr}.journey-panel{padding:21px}}
+
+
+/* Dedicated About and Projects pages */
+.subpage-hero{padding-top:clamp(78px,10vw,142px);padding-bottom:clamp(68px,8vw,110px);background:radial-gradient(ellipse at 82% 12%,var(--glow),transparent 32rem),var(--paper)}
+.subpage-hero-inner{max-width:1240px}.subpage-kicker{margin:34px 0 12px;color:var(--muted);font:500 .78rem var(--mono);letter-spacing:.04em}
+.subpage-hero .display-title{max-width:900px;font-size:clamp(3.5rem,8vw,7.2rem);line-height:.98}
+.subpage-lede{max-width:680px;margin:27px 0 0;color:var(--muted);font-size:1rem;line-height:1.95}
+.subpage-section-top{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:12px}
+.subpage-section-top>p{max-width:420px;color:var(--muted);font-size:.82rem;line-height:1.8}
+.subpage-hero+.work-section{padding-top:30px}
+.subpage-art-mark{position:relative;z-index:2;display:grid;place-items:center;width:72px;height:72px;border:1px solid rgba(212,165,44,.55);border-radius:18px;background:linear-gradient(145deg,#29372f,#101713);color:#e5c88e;font:700 2rem Manrope,sans-serif;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.subpage-hero .eyebrow{margin-bottom:12px}
+@media(max-width:700px){.subpage-hero{padding-top:76px;padding-bottom:65px}.subpage-hero .display-title{font-size:clamp(3.2rem,14vw,5rem)}.subpage-lede{font-size:.9rem}.subpage-section-top{align-items:flex-start;flex-direction:column;gap:4px}}
