@@ -63,6 +63,7 @@ function App() {
   const [editor,setEditor] = useState(null);
   const [form,setForm] = useState({});
   const [session,setSession] = useState(null);
+  const [localMode,setLocalMode] = useState(false);
   const [serviceReady,setServiceReady] = useState(false);
   const [dirty,setDirty] = useState(false);
   const [busy,setBusy] = useState(false);
@@ -188,6 +189,32 @@ function App() {
   const total=Object.values(counts).reduce((sum,n)=>sum+n,0);
 
   if(!data)return h("div",{className:"boot-state"},h("span",{className:"boot-mark"},"CBK",h("i",null,".")),h("p",null,"LOADING YOUR WORKSPACE"));
+
+  if(!session&&!localMode)return h("main",{className:"login-screen"},
+    h("div",{className:"login-topline"},h("a",{className:"login-wordmark",href:"../","aria-label":"Return to portfolio"},h("span",null,"C"),"BK",h("i",null,".")),h("button",{className:"login-theme",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼")),
+    h("section",{className:"login-layout"},
+      h("div",{className:"login-story"},
+        h("p",{className:"login-kicker"},"CBK / PRIVATE WORKSPACE"),
+        h("div",{className:"login-emblem","aria-hidden":"true"},h("div",{className:"login-orbit login-orbit-one"}),h("div",{className:"login-orbit login-orbit-two"}),h("span",null,"C",h("b",null,"BK"),h("i",null,"."))),
+        h("p",{className:"login-index"},"01 — CONTENT OPERATIONS"),
+        h("h1",null,"Your work. ",h("em",null,"Your direction.")),
+        h("p",{className:"login-description"},"A quiet space to shape the projects, ideas and experience behind the portfolio. Sign in to publish changes securely.")
+      ),
+      h("section",{className:"login-card","aria-labelledby":"login-title"},
+        h("div",{className:"login-card-mark"},"CBK",h("i",null,".")),
+        h("p",{className:"eyebrow"},"ARCHITECT CMS"),
+        h("h2",{id:"login-title"},"Welcome back."),
+        h("p",{className:"login-card-copy"},"Sign in with the GitHub account authorised to manage this portfolio."),
+        h("button",{className:"github-login-button",onClick:connect,disabled:!serviceReady},h("span",{className:"github-mark","aria-hidden":"true"},"●"),serviceReady?"Continue with GitHub":"GitHub sign-in unavailable"),
+        !serviceReady?h("div",{className:"login-setup-note",role:"status"},h("strong",null,"Sign-in setup is incomplete."),h("span",null,"OAuth credentials must be configured in Cloudflare before publishing can be enabled."),h("a",{href:"../../CMS-SETUP.md"},"View setup guide ↗")):null,
+        h("div",{className:"login-divider"},h("span",null,"OR")),
+        h("button",{className:"local-login-button",onClick:()=>setLocalMode(true)},"Open local workspace"),
+        h("p",{className:"login-local-note"},"Local mode lets you prepare and preview drafts in this browser. Publishing remains locked until you sign in."),
+        h("div",{className:"login-security"},h("span",{className:"login-lock","aria-hidden":"true"},"⌑"),h("p",null,"Authentication is handled by GitHub. This page never asks for or stores your GitHub password."))
+      )
+    ),
+    h("footer",{className:"login-footer"},h("span",null,"CHRIS BRAM KORANTENG"),h("span",null,"PRIVATE BY DESIGN · BUILT WITH CARE"),h("a",{href:"../"},"RETURN TO PORTFOLIO ↗"))
+  );
 
   function fieldControl(field){
     const [key,label,type,required]=field;
