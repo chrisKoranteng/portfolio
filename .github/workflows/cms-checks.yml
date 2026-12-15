@@ -48,5 +48,7 @@ jobs:
       - name: Verify password-only authentication
         run: |
           grep -q 'ADMIN_PASSWORD' worker/index.js
+          grep -q 'env.ADMIN_PASSWORD.length>=8' worker/index.js
+          ! grep -q 'env.ADMIN_PASSWORD.length>=14' worker/index.js
           grep -q 'type:"password"' docs/admin/admin-app.js
           ! grep -Eq 'GITHUB_CLIENT_ID|GITHUB_CLIENT_SECRET|ADMIN_GITHUB_LOGIN|/auth/callback' worker/index.js
