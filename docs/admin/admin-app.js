@@ -122,6 +122,7 @@ function App() {
     const source=item?clone(item):{};
     const schema=COLLECTIONS[collection];
     schema.fields.forEach(([key,,type])=>{
+      if(source[key]==null)source[key]=type==="toggle"?false:type==="select"?"Draft":"";
       if(type==="tags")source[key]=toLines(source[key]||[]).replace(/\n/g,", ");
       if(type==="lines")source[key]=toLines(source[key]||[]);
       if(type==="links")source[key]=Array.isArray(source[key])?source[key].map(x=>x.label+" | "+x.url).join("\n"):"";
