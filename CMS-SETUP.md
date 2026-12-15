@@ -1,6 +1,6 @@
-# Architect CMS — secure publishing setup
+# Portfolio Studio — secure publishing setup
 
-The Architect CMS is served from the existing GitHub Pages site at:
+Portfolio Studio is served from the existing GitHub Pages site at:
 
 - Dashboard: `https://chriskoranteng.github.io/portfolio/admin/`
 - Public portfolio: `https://chriskoranteng.github.io/portfolio/`
@@ -24,7 +24,7 @@ In GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**.
 
 Use these values:
 
-- Application name: `Architect CMS`
+- Application name: `Portfolio Studio`
 - Homepage URL: `https://chriskoranteng.github.io/portfolio/`
 - Authorization callback URL: `https://YOUR-WORKER.workers.dev/auth/callback`
 

@@ -202,7 +202,7 @@ function App() {
       ),
       h("section",{className:"login-card","aria-labelledby":"login-title"},
         h("div",{className:"login-card-mark"},"CBK",h("i",null,".")),
-        h("p",{className:"eyebrow"},"ARCHITECT CMS"),
+        h("p",{className:"eyebrow"},"PORTFOLIO STUDIO"),
         h("h2",{id:"login-title"},"Welcome back."),
         h("p",{className:"login-card-copy"},"Sign in with the GitHub account authorised to manage this portfolio."),
         h("button",{className:"github-login-button",onClick:connect,disabled:!serviceReady},h("span",{className:"github-mark","aria-hidden":"true"},"●"),serviceReady?"Continue with GitHub":"GitHub sign-in unavailable"),
@@ -294,7 +294,7 @@ function App() {
   const activeTitle=active==="overview"?"Overview":active==="profile"?"Profile":COLLECTIONS[active]?.label||"Workspace";
   return h("div",{className:"cms-shell"},
     h("aside",{className:"cms-sidebar"},
-      h("a",{className:"brand",href:"../",title:"Return to portfolio"},h("span",{className:"brand-symbol"},"C",h("b",null,"BK")),h("span",{className:"brand-dot"},"."),h("span",{className:"brand-caption"},"ARCHITECT CMS")),
+      h("a",{className:"brand",href:"../",title:"Return to portfolio"},h("span",{className:"brand-symbol"},"C",h("b",null,"BK")),h("span",{className:"brand-dot"},"."),h("span",{className:"brand-caption"},"PORTFOLIO STUDIO")),
       h("div",{className:"workspace-tag"},"PERSONAL WORKSPACE",h("span",null,"PRIVATE")),
       h("nav",{className:"side-nav","aria-label":"CMS sections"},NAV.map(([id,label,icon])=>h("button",{key:id,className:"nav-item"+(active===id?" active":""),onClick:()=>{setActive(id);setSearch("");}},h("span",{className:"nav-icon"},icon),label,id!=="overview"&&id!=="profile"?h("small",null,String((data[id]||[]).length).padStart(2,"0")):null))),
       h("div",{className:"sidebar-bottom"},h("div",{className:"connection-state"},h("i",{className:session?"connected":""}),h("div",null,h("strong",null,session?"ACCOUNT CONNECTED":"LOCAL WORKSPACE"),h("small",null,session?"Authenticated session":"Publishing setup required"))),h("a",{href:"../",className:"back-link"},"↗ View live portfolio"))
@@ -302,10 +302,10 @@ function App() {
     h("main",{className:"cms-main",id:"cms-main"},
       h("header",{className:"topbar"},h("div",{className:"breadcrumb"},"WORKSPACE",h("b",null,"/"),h("strong",null,activeTitle.toUpperCase())),h("div",{className:"topbar-actions"},h("span",{className:"save-state"+(dirty?" is-dirty":"")},dirty?"● DRAFT CHANGES":"✓ ALL CHANGES SAVED"),session?h("button",{className:"text-button",onClick:signOut},"Sign out"):null,h("button",{className:"icon-button theme-toggle",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼"))),
       h("section",{className:"workspace-content"},
-        h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"THE ARCHITECT / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish ↗"))),
+        h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"YOUR PORTFOLIO / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish ↗"))),
         h("div",{className:"status-strip"},h("div",{className:"status-copy"},h("i",null),h("div",null,h("strong",null,API?(session?"PUBLISHING SERVICE CONNECTED":serviceReady?"PUBLISHING SERVICE READY":"WORKER DEPLOYED · AUTH SETUP REQUIRED"):"LOCAL PREVIEW MODE"),h("small",null,API?(session?"Your authenticated session can publish validated content.":serviceReady?"Connect your authorised GitHub account to publish changes.":"The Worker is deployed. Finish the OAuth setup in CMS-SETUP.md to enable sign-in."):"The dashboard works locally. Publishing is locked until the Worker URL is configured."))),h("button",{className:"text-button",onClick:connect},session?"Reconnect account":"Connect publishing ↗")),
         active==="overview"?renderOverview():active==="profile"?renderProfile():renderCollection(active),
-        h("footer",{className:"workspace-footer"},h("span",null,"ARCHITECT CMS",h("b",null," · "),"PORTFOLIO CONTROL SYSTEM"),h("span",null,"ACCESSIBLE BY DESIGN · PRIVATE BY DEFAULT"))
+        h("footer",{className:"workspace-footer"},h("span",null,"PORTFOLIO STUDIO",h("b",null," · "),"PORTFOLIO CONTROL SYSTEM"),h("span",null,"ACCESSIBLE BY DESIGN · PRIVATE BY DEFAULT"))
       )
     ),
     renderEditor(),renderPreview(),
