@@ -138,11 +138,11 @@ export default {
       if(!configured(env))return json({error:"Admin authentication and publishing are not configured yet."},503,headers);
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
       if(!await rateLimit(env,"password-login:"+ip,5,900))return json({error:"Too many attempts. Try again in 15 minutes."},429,headers);
-      const length=Number(request.headers.get("Content-Length")||0);
-      if(length>4096)return json({error:"Request is too large."},413,headers);
-      let body;
-      try{body=await request.json();}catch(_){return json({error:"Invalid request."},400,headers);}
-      if(!body||typeof body.password!=="string"||!constantTimeEqual(body.password,env.ADMIN_PASSWORD))
+      let raw,body;
+      try{raw=await request.text();}catch(_){return json({error:"Invalid request."},400,headers);}
+      if(encoder.encode(raw).length>4096)return json({error:"Request is too large."},413,headers);
+      try{body=JSON.parse(raw);}catch(_){return json({error:"Invalid request."},400,headers);}
+      if(!body||typeof body.password!=="string"||body.password.length>1024||!constantTimeEqual(body.password,env.ADMIN_PASSWORD))
         return json({error:"That password is not correct."},401,headers);
       const token=randomToken(32),key="session:"+await digest(token);
       await env.SESSIONS.put(key,JSON.stringify({expiresAt:Date.now()+28800000}),{expirationTtl:28800});
