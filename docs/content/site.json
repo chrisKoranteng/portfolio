@@ -29,6 +29,10 @@
       ],
       "links": [
         {
+          "label": "Try Upcode live",
+          "url": "https://chrisKoranteng.github.io/first-agent/"
+        },
+        {
           "label": "View source code",
           "url": "https://github.com/chrisKoranteng/first-agent"
         }
@@ -128,7 +132,7 @@
       ],
       "links": [
         {
-          "label": "Find the BPE gist",
+          "label": "View GitHub profile",
           "url": "https://github.com/chrisKoranteng"
         }
       ],
@@ -151,7 +155,7 @@
       ],
       "links": [
         {
-          "label": "Find the Grid Walker gist",
+          "label": "View GitHub profile",
           "url": "https://github.com/chrisKoranteng"
         }
       ],
@@ -174,7 +178,7 @@
       ],
       "links": [
         {
-          "label": "Explore my Python projects",
+          "label": "View GitHub profile",
           "url": "https://github.com/chrisKoranteng"
         }
       ],
@@ -197,7 +201,7 @@
       ],
       "links": [
         {
-          "label": "Explore my Python projects",
+          "label": "View GitHub profile",
           "url": "https://github.com/chrisKoranteng"
         }
       ],
