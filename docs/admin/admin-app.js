@@ -64,6 +64,7 @@ function App() {
   const [form,setForm] = useState({});
   const [session,setSession] = useState(null);
   const [account,setAccount] = useState("");
+  const [serviceReady,setServiceReady] = useState(false);
   const [dirty,setDirty] = useState(false);
   const [busy,setBusy] = useState(false);
   const [preview,setPreview] = useState(false);
@@ -90,6 +91,11 @@ function App() {
         if(saved){setData(JSON.parse(saved));setDirty(true);}
       } catch (_) {}
     }).catch(()=>setData(clone(EMPTY)));
+  },[]);
+
+  useEffect(()=>{
+    if(!API)return;
+    fetch(API+"/health").then(r=>r.ok?r.json():Promise.reject()).then(status=>setServiceReady(Boolean(status.publishingConfigured))).catch(()=>setServiceReady(false));
   },[]);
 
   useEffect(()=>{
@@ -165,7 +171,7 @@ function App() {
     saveDraft(next);setEditor(null);notify("Profile draft saved.");
   }
   async function publish(){
-    if(!API){notify("Publishing is not connected yet. Follow the secure setup guide.");return;}
+    if(!API){notify("Publishing is not connected yet. Follow the secure setup guide.");return;}if(!serviceReady){notify("Publishing authentication is not configured yet. Complete CMS-SETUP.md first.");return;}
     if(!session){notify("Connect your authorised GitHub account first.");return;}
     if(busy)return;
     setBusy(true);
@@ -176,7 +182,7 @@ function App() {
     }catch(error){notify(error.message||"Publish failed. Try again.");}
     finally{setBusy(false);}
   }
-  function connect(){if(!API){notify("The publishing Worker URL has not been configured yet.");return;}location.href=API+"/auth/login";}
+  function connect(){if(!API){notify("The publishing Worker URL has not been configured yet.");return;}if(!serviceReady){notify("Publishing authentication is not configured yet. Complete CMS-SETUP.md first.");return;}location.href=API+"/auth/login";}
   function previewDraft(){setPreview(true);}
   function setField(key,value){setForm(current=>({...current,[key]:value}));}
   const counts=useMemo(()=>data?Object.keys(COLLECTIONS).reduce((out,key)=>{out[key]=(data[key]||[]).length;return out;},{}):{},[data]);
@@ -271,7 +277,7 @@ function App() {
       h("header",{className:"topbar"},h("div",{className:"breadcrumb"},"WORKSPACE",h("b",null,"/"),h("strong",null,activeTitle.toUpperCase())),h("div",{className:"topbar-actions"},h("span",{className:"save-state"+(dirty?" is-dirty":"")},dirty?"● DRAFT CHANGES":"✓ ALL CHANGES SAVED"),h("button",{className:"icon-button theme-toggle",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼"))),
       h("section",{className:"workspace-content"},
         h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"THE ARCHITECT / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish ↗"))),
-        h("div",{className:"status-strip"},h("div",{className:"status-copy"},h("i",null),h("div",null,h("strong",null,API?(session?"PUBLISHING SERVICE CONNECTED":"PUBLISHING SERVICE READY"):"LOCAL PREVIEW MODE"),h("small",null,API?(session?"Your authenticated session can publish validated content.":"Connect your GitHub account to publish changes."):"The dashboard works locally. Publishing is locked until the Worker URL is configured."))),h("button",{className:"text-button",onClick:connect},session?"Reconnect account":"Connect publishing ↗")),
+        h("div",{className:"status-strip"},h("div",{className:"status-copy"},h("i",null),h("div",null,h("strong",null,API?(session?"PUBLISHING SERVICE CONNECTED":serviceReady?"PUBLISHING SERVICE READY":"WORKER DEPLOYED · AUTH SETUP REQUIRED"):"LOCAL PREVIEW MODE"),h("small",null,API?(session?"Your authenticated session can publish validated content.":serviceReady?"Connect your authorised GitHub account to publish changes.":"The Worker is deployed. Finish the OAuth setup in CMS-SETUP.md to enable sign-in."):"The dashboard works locally. Publishing is locked until the Worker URL is configured."))),h("button",{className:"text-button",onClick:connect},session?"Reconnect account":"Connect publishing ↗")),
         active==="overview"?renderOverview():active==="profile"?renderProfile():renderCollection(active),
         h("footer",{className:"workspace-footer"},h("span",null,"ARCHITECT CMS",h("b",null," · "),"PORTFOLIO CONTROL SYSTEM"),h("span",null,"ACCESSIBLE BY DESIGN · PRIVATE BY DEFAULT"))
       )
