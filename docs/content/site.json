@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "profile": {
     "name": "Chris Bram Koranteng",
     "role": "AI/ML Engineer in Training",
@@ -109,5 +109,117 @@
       ],
       "featured": false
     }
-  ]
+  ],
+  "skills": [
+    {
+      "id": "languages",
+      "group": "Programming languages",
+      "items": [
+        "Python",
+        "C++",
+        "Java"
+      ],
+      "note": "Core programming practice and coursework."
+    },
+    {
+      "id": "machine-learning",
+      "group": "Machine learning",
+      "items": [
+        "Decision Trees",
+        "Logistic Regression",
+        "K-Means",
+        "Scikit-learn"
+      ],
+      "note": "Foundational supervised and unsupervised learning."
+    },
+    {
+      "id": "ai-applications",
+      "group": "AI applications",
+      "items": [
+        "Prompt Engineering",
+        "FastAPI",
+        "AI Agents",
+        "Neural Networks"
+      ],
+      "note": "Building practical AI-powered applications."
+    },
+    {
+      "id": "tools",
+      "group": "Tools and data",
+      "items": [
+        "Git & GitHub",
+        "NumPy",
+        "Pandas",
+        "SQL"
+      ],
+      "note": "Development tools, data handling and databases."
+    }
+  ],
+  "learningPath": [
+    {
+      "id": "programming-foundations",
+      "number": "01",
+      "title": "Programming foundations",
+      "description": "Python, C++, Java, data structures, algorithms and writing code that solves small real problems.",
+      "topics": [
+        "Python",
+        "C++",
+        "Java",
+        "Data structures",
+        "Algorithms"
+      ]
+    },
+    {
+      "id": "machine-learning",
+      "number": "02",
+      "title": "Machine learning",
+      "description": "Data preparation, classification, evaluation, model behaviour and the mathematics behind learning.",
+      "topics": [
+        "Data preparation",
+        "Classification",
+        "Evaluation",
+        "Decision Trees",
+        "Logistic Regression"
+      ]
+    },
+    {
+      "id": "deep-learning",
+      "number": "03",
+      "title": "Deep learning",
+      "description": "Neural networks, backpropagation, attention, PyTorch implementation and the foundations of modern architectures.",
+      "topics": [
+        "Neural networks",
+        "Backpropagation",
+        "Attention",
+        "PyTorch",
+        "Transformers"
+      ]
+    },
+    {
+      "id": "engineering-practice",
+      "number": "04",
+      "title": "Engineering practice",
+      "description": "Git, APIs, databases, testing, privacy, accessibility and secure-by-design development.",
+      "topics": [
+        "Git",
+        "APIs",
+        "Databases",
+        "Testing",
+        "Privacy & accessibility"
+      ]
+    }
+  ],
+  "experience": [],
+  "education": [
+    {
+      "id": "uenr-computer-science",
+      "qualification": "BSc Computer Science",
+      "institution": "University of Energy and Natural Resources (UENR)",
+      "period": "In progress",
+      "details": "Undergraduate study with a growing focus on AI, machine learning and software engineering.",
+      "url": ""
+    }
+  ],
+  "certifications": [],
+  "articles": []
 }
