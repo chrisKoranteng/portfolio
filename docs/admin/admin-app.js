@@ -37,8 +37,8 @@ const COLLECTIONS = {
 };
 
 const NAV = [
-  ["overview","Overview","⌂"],["profile","Profile","◎"],["projects","Projects","▤"],["skills","Skills","✳"],
-  ["learningPath","Learning path","⌁"],["experience","Experience","↗"],["education","Education","⌂"],
+  ["overview","Overview","⌂"],["profile","Profile","◎"],["projects","Projects","▤"],["skills","Skills",""],
+  ["learningPath","Learning path","⌁"],["experience","Experience",""],["education","Education","⌂"],
   ["certifications","Certifications","◇"],["articles","Articles","≡"]
 ];
 
@@ -221,11 +221,11 @@ function App() {
           authError?h("p",{className:"login-error","role":"alert"},authError):null,
           h("button",{className:"password-login-button",type:"submit",disabled:authBusy||!serviceReady||!password.trim()},authBusy?"Checking…":"Unlock Portfolio Studio")
         ),
-        !serviceReady?h("div",{className:"login-setup-note",role:"status"},h("strong",null,"Secure login needs configuration."),h("span",null,"Set the admin password and a repository-scoped publishing token as Cloudflare Worker secrets."),h("a",{href:"../../CMS-SETUP.md"},"View setup guide ↗")):null,
+        !serviceReady?h("div",{className:"login-setup-note",role:"status"},h("strong",null,"Secure login needs configuration."),h("span",null,"Set the admin password and a repository-scoped publishing token as Cloudflare Worker secrets."),h("a",{href:"../../CMS-SETUP.md"},"View setup guide ")):null,
         h("div",{className:"login-security"},h("span",{className:"login-lock","aria-hidden":"true"},"⌑"),h("p",null,"Your password is verified on the server. It is never stored in this page or sent to GitHub."))
       )
     ),
-    h("footer",{className:"login-footer"},h("span",null,"CHRIS BRAM KORANTENG"),h("span",null,"PRIVATE BY DESIGN · BUILT WITH CARE"),h("a",{href:"../"},"RETURN TO PORTFOLIO ↗"))
+    h("footer",{className:"login-footer"},h("span",null,"CHRIS BRAM KORANTENG"),h("span",null,"PRIVATE BY DESIGN · BUILT WITH CARE"),h("a",{href:"../"},"RETURN TO PORTFOLIO "))
   );
 
   function fieldControl(field){
@@ -251,7 +251,7 @@ function App() {
     return h(React.Fragment,null,
       h("div",{className:"section-intro"},h("div",null,h("p",{className:"eyebrow"},"CONTENT / "+schema.label.toUpperCase()),h("h2",null,schema.label),h("p",null,schema.hint)),h("button",{className:"primary-button",onClick:()=>openEditor(collection,null)},"＋ Add "+schema.singular.toLowerCase())),
       h("div",{className:"collection-toolbar"},h("label",{className:"search-box"},h("span",null,"⌕"),h("input",{type:"search",placeholder:"Search "+schema.label.toLowerCase()+"…",value:search,onChange:e=>setSearch(e.target.value)}))),
-      rows.length?h("div",{className:"content-list"},rows.map((item,index)=>itemCard(collection,item,index))):h("div",{className:"empty-state"},h("span",null,"✳"),h("h3",null,"Nothing here yet."),h("p",null,"Add your first "+schema.singular.toLowerCase()+" to start building this section."),h("button",{className:"secondary-button",onClick:()=>openEditor(collection,null)},"Create first entry"))
+      rows.length?h("div",{className:"content-list"},rows.map((item,index)=>itemCard(collection,item,index))):h("div",{className:"empty-state"},h("span",null,""),h("h3",null,"Nothing here yet."),h("p",null,"Add your first "+schema.singular.toLowerCase()+" to start building this section."),h("button",{className:"secondary-button",onClick:()=>openEditor(collection,null)},"Create first entry"))
     );
   }
   function renderOverview(){
@@ -264,7 +264,7 @@ function App() {
         h("article",{className:"stat-card"},h("span",null,"DRAFT STATUS"),h("strong",{className:dirty?"status-dirty":""},dirty?"EDITING":"CLEAN"),h("small",null,dirty?"Unsaved local changes":"No pending changes"))
       ),
       h("div",{className:"overview-grid"},
-        h("article",{className:"overview-panel"},h("div",{className:"panel-heading"},h("div",null,h("p",{className:"eyebrow"},"RECENT WORK"),h("h3",null,"Project catalogue")),h("button",{className:"text-button",onClick:()=>setActive("projects")},"Manage ↗")),(data.projects||[]).slice(0,3).map((p,i)=>h("div",{className:"mini-row",key:p.id},h("span",null,String(i+1).padStart(2,"0")),h("div",null,h("strong",null,p.title),h("small",null,p.category||"PROJECT")),h("button",{onClick:()=>openEditor("projects",p),"aria-label":"Edit "+p.title},"↗")))),
+        h("article",{className:"overview-panel"},h("div",{className:"panel-heading"},h("div",null,h("p",{className:"eyebrow"},"RECENT WORK"),h("h3",null,"Project catalogue")),h("button",{className:"text-button",onClick:()=>setActive("projects")},"Manage ")),(data.projects||[]).slice(0,3).map((p,i)=>h("div",{className:"mini-row",key:p.id},h("span",null,String(i+1).padStart(2,"0")),h("div",null,h("strong",null,p.title),h("small",null,p.category||"PROJECT")),h("button",{onClick:()=>openEditor("projects",p),"aria-label":"Edit "+p.title},"")))),
         h("article",{className:"overview-panel pipeline-panel"},h("p",{className:"eyebrow"},"PUBLISHING WORKFLOW"),h("h3",null,"Draft to live."),h("p",null,"Edit locally, inspect your preview, then publish through the authenticated Worker. Every successful publish is recorded in Git history."),h("div",{className:"pipeline-steps"},h("span",null,"01 EDIT"),h("b",null,"→"),h("span",null,"02 REVIEW"),h("b",null,"→"),h("span",null,"03 PUBLISH")),h("button",{className:"secondary-button",onClick:previewDraft},"Preview current draft"))
       )
     );
@@ -309,12 +309,12 @@ function App() {
       h("a",{className:"brand",href:"../",title:"Return to portfolio"},h("span",{className:"brand-symbol"},"C",h("b",null,"BK")),h("span",{className:"brand-dot"},"."),h("span",{className:"brand-caption"},"PORTFOLIO STUDIO")),
       h("div",{className:"workspace-tag"},"PERSONAL WORKSPACE",h("span",null,"PRIVATE")),
       h("nav",{className:"side-nav","aria-label":"CMS sections"},NAV.map(([id,label,icon])=>h("button",{key:id,className:"nav-item"+(active===id?" active":""),onClick:()=>{setActive(id);setSearch("");}},h("span",{className:"nav-icon"},icon),label,id!=="overview"&&id!=="profile"?h("small",null,String((data[id]||[]).length).padStart(2,"0")):null))),
-      h("div",{className:"sidebar-bottom"},h("div",{className:"connection-state"},h("i",{className:session?"connected":""}),h("div",null,h("strong",null,"PASSWORD SESSION ACTIVE"),h("small",null,"Authenticated private workspace"))),h("a",{href:"../",className:"back-link"},"↗ View live portfolio"))
+      h("div",{className:"sidebar-bottom"},h("div",{className:"connection-state"},h("i",{className:session?"connected":""}),h("div",null,h("strong",null,"PASSWORD SESSION ACTIVE"),h("small",null,"Authenticated private workspace"))),h("a",{href:"../",className:"back-link"}," View live portfolio"))
     ),
     h("main",{className:"cms-main",id:"cms-main"},
       h("header",{className:"topbar"},h("div",{className:"breadcrumb"},"WORKSPACE",h("b",null,"/"),h("strong",null,activeTitle.toUpperCase())),h("div",{className:"topbar-actions"},h("span",{className:"save-state"+(dirty?" is-dirty":"")},dirty?"● DRAFT CHANGES":"✓ ALL CHANGES SAVED"),session?h("button",{className:"text-button",onClick:signOut},"Sign out"):null,h("button",{className:"icon-button theme-toggle",onClick:()=>setTheme(theme==="light"?"dark":"light"),"aria-label":"Toggle colour theme"},theme==="light"?"◐":"☼"))),
       h("section",{className:"workspace-content"},
-        h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"YOUR PORTFOLIO / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish ↗"))),
+        h("div",{className:"page-heading"},h("div",null,h("p",{className:"eyebrow"},"YOUR PORTFOLIO / CONTENT OPERATIONS"),h("h1",null,active==="overview"?"Your work, in motion.":activeTitle+"."),h("p",null,active==="overview"?"Shape the story behind your work. Keep every detail intentional.":active==="profile"?"Keep your professional identity accurate and current.":COLLECTIONS[active]?.hint)),h("div",{className:"heading-actions"},h("button",{className:"secondary-button",onClick:previewDraft},"Preview"),h("button",{className:"secondary-button",onClick:()=>{try{sessionStorage.setItem(DRAFT_KEY,JSON.stringify(data));notify("Draft saved in this browser session.");}catch(_){notify("Could not save draft.");}}},"Save draft"),h("button",{className:"primary-button",onClick:publish,disabled:busy},busy?"Publishing…":"Publish "))),
         h("div",{className:"status-strip"},
           h("div",{className:"status-copy"},
             h("i",null),
