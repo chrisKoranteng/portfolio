@@ -176,7 +176,7 @@
       grid.innerHTML = content.projects.map((project, index) => {
         const tags = (project.tags || []).map((tag) => "<span>" + safe(tag) + "</span>").join("");
         const links = (project.links || []).filter((link) => /^https:\/\//i.test(link.url || ""));
-        const footer = links.map((link) => '<a href="' + safe(link.url) + '" target="_blank" rel="noopener noreferrer">' + safe(link.label) + ' ↗</a>').join("");
+        const footer = links.map((link) => '<a href="' + safe(link.url) + '" target="_blank" rel="noopener noreferrer">' + safe(link.label) + ' </a>').join("");
         return '<article class="project-card reveal">' +
           '<div class="project-card-top"><span class="project-category">' + safe(project.category) + '</span><span class="project-status">' + safe(project.status) + '</span></div>' +
           '<span class="project-index">PROJECT / ' + String(index + 1).padStart(2, "0") + '</span>' +
