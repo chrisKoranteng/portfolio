@@ -62,6 +62,25 @@
       "featured": true
     },
     {
+      "id": "quicklist",
+      "category": "E-COMMERCE · AI-ASSISTED DEVELOPMENT",
+      "status": "In development",
+      "title": "Quicklist",
+      "description": "An in-progress e-commerce experience exploring an immersive fashion storefront, where visitors browse categories and enter interactive showrooms to explore individual products.",
+      "challenge": "Translate a visual product-showroom concept into a clear, responsive shopping experience without falling back on conventional product-card layouts.",
+      "approach": "Used structured prompt engineering to turn visual references and product requirements into focused implementation tasks, then iterated on the experience across the Next.js frontend and Supabase-backed application. AI assistance supports the workflow; product decisions, requirements and review remain human-directed.",
+      "result": "A developing case study in prompt design, AI-assisted software development, translating UX requirements into implementation, and connecting frontend experiences with backend services.",
+      "tags": [
+        "Prompt Engineering",
+        "AI-assisted development",
+        "Next.js",
+        "Supabase",
+        "UI/UX design"
+      ],
+      "links": [],
+      "featured": false
+    },
+    {
       "id": "portfolio",
       "category": "WEB EXPERIENCE",
       "status": "Live · AI-assisted",
