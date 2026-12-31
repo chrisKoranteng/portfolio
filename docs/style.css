@@ -320,3 +320,10 @@ html[data-theme=dark] .journey-panel{background:rgba(15,31,55,.7);border-color:v
 
 /* Keep the section eyebrow labels while removing the large section titles. */
 .display-title,.contact-inner h2{display:none}
+
+
+/* Editorial typography: Times New Roman for display, Helvetica for interface and body. */
+:root{font-family:Helvetica,Arial,sans-serif;--serif:"Times New Roman",Times,serif}
+body,button,input,textarea,select{font-family:Helvetica,Arial,sans-serif}
+.wordmark{font-family:Helvetica,Arial,sans-serif}
+.boot-mark{font-family:Helvetica,Arial,sans-serif}
