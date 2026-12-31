@@ -332,3 +332,34 @@ body,button,input,textarea,select{font-family:Helvetica,Arial,sans-serif}
 /* Show the main section titles; remove the small dash-prefixed eyebrow labels. */
 .display-title,.contact-inner h2{display:block}
 .eyebrow{display:none}
+
+
+/* Remove all decorative eyebrow labels and miniature interface copy. */
+html body .eyebrow,
+html body .hero-pretitle,
+html body .hero-footnote,
+html body .hero-scroll,
+html body .visual-caption,
+html body .floating-label,
+html body .visual-index,
+html body .network-explore-hint,
+html body .project-type,
+html body .project-state,
+html body .project-number,
+html body .project-tags,
+html body .case-note small,
+html body .principle-number,
+html body .toolkit-row small,
+html body .journey-panel > small,
+html body .journey-item span,
+html body .contact-meta,
+html body .footer-inner > span,
+html body .footer-inner small,
+html body .art-chart-label,
+html body .art-chart-foot,
+html body .portfolio-art-content small,
+html body .portfolio-art-content > span,
+html body .upcode-brand-caption,
+html body .loader-label {
+  display: none !important;
+}
