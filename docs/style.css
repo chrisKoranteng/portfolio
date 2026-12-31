@@ -327,3 +327,8 @@ html[data-theme=dark] .journey-panel{background:rgba(15,31,55,.7);border-color:v
 body,button,input,textarea,select{font-family:Helvetica,Arial,sans-serif}
 .wordmark{font-family:Helvetica,Arial,sans-serif}
 .boot-mark{font-family:Helvetica,Arial,sans-serif}
+
+
+/* Show the main section titles; remove the small dash-prefixed eyebrow labels. */
+.display-title,.contact-inner h2{display:block}
+.eyebrow{display:none}
