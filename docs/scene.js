@@ -11,7 +11,7 @@ export function HeroScene({onReveal=()=>{}}){
    host.classList.add("scene-fallback");
    host.setAttribute("data-scene-error",reason);
    host.setAttribute("aria-label","Enter the neural network");
-   host.innerHTML='<div class="orb-fallback" aria-hidden="true"><div class="orb-fallback-core"></div><i></i><i></i><i></i><i></i><i></i><i></i><span>NEURAL NETWORK</span></div>';
+   host.innerHTML='<div class="orb-fallback" aria-hidden="true"><svg class="fallback-network" viewBox="0 0 520 440" role="presentation"><g class="fallback-links"><path d="M260 220L145 95 83 174 170 250 104 330 220 355 260 220 365 92 445 170 350 245 420 330 300 370 260 220M145 95L260 220 365 92M83 174L170 250 350 245 445 170M104 330L170 250 220 355 350 245 420 330M145 95L350 245M83 174L365 92M104 330L445 170M220 355L365 92M300 370L170 250"/></g><g class="fallback-nodes"><circle cx="260" cy="220" r="11"/><circle cx="145" cy="95" r="7"/><circle cx="83" cy="174" r="6"/><circle cx="170" cy="250" r="8"/><circle cx="104" cy="330" r="6"/><circle cx="220" cy="355" r="7"/><circle cx="365" cy="92" r="8"/><circle cx="445" cy="170" r="6"/><circle cx="350" cy="245" r="8"/><circle cx="420" cy="330" r="7"/><circle cx="300" cy="370" r="5"/></g></svg><div class="orb-fallback-core"></div><span>NEURAL NETWORK</span></div>';
    const activate=event=>{
     if(event.type==="keydown"&&event.key!=="Enter"&&event.key!==" ")return;
     if(event.type==="keydown")event.preventDefault();
@@ -55,7 +55,7 @@ export function HeroScene({onReveal=()=>{}}){
   const goldLight=new THREE.PointLight(0xe2bd91,30,18);goldLight.position.set(0,-4,2);scene.add(goldLight);
 
   const orb=new THREE.Group();scene.add(orb);
-  const count=small?54:86,radius=2.45;
+  const count=small?48:76;
   const points=[];
   const nodeGeo=new THREE.SphereGeometry(1,small?10:14,small?8:12);
   const materials=[
@@ -63,24 +63,30 @@ export function HeroScene({onReveal=()=>{}}){
    new THREE.MeshPhysicalMaterial({color:0xe2c7a8,emissive:0x8e674d,emissiveIntensity:.36,metalness:.55,roughness:.2,clearcoat:1}),
    new THREE.MeshPhysicalMaterial({color:0x82978a,emissive:0x3e5b50,emissiveIntensity:.42,metalness:.58,roughness:.24})
   ];
+  const clusters=[new THREE.Vector3(-1.55,1.05,.35),new THREE.Vector3(1.45,1.15,-.45),new THREE.Vector3(-1.7,-.85,-.55),new THREE.Vector3(1.55,-1.05,.5),new THREE.Vector3(.05,.05,1.35),new THREE.Vector3(-.1,.05,-1.45)];
+  let seed=731;
+  const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   for(let i=0;i<count;i++){
-   const y=1-(i/(count-1))*2,ring=Math.sqrt(1-y*y),angle=i*Math.PI*(3-Math.sqrt(5));
-   const p=new THREE.Vector3(Math.cos(angle)*ring*radius,y*radius,Math.sin(angle)*ring*radius);
+   const centre=clusters[i%clusters.length],spread=.48+(i%4)*.055;
+   const p=new THREE.Vector3(centre.x+(random()-.5)*spread*2,centre.y+(random()-.5)*spread*2,centre.z+(random()-.5)*spread*2);
    const mesh=new THREE.Mesh(nodeGeo,materials[i%3]);mesh.position.copy(p);
-   const size=(i%7===0?.105:.073);mesh.scale.setScalar(size);mesh.userData.phase=i*.47;
+   const size=(i%8===0?.12:.085);mesh.scale.setScalar(size);mesh.userData.phase=i*.47;
    orb.add(mesh);points.push({mesh,p});
   }
-  const edgeData=[],pairs=[];
+  const edgeData=[],pairs=[],connected=new Set();
   for(let i=0;i<count;i++){
    const nearest=[];
-   for(let j=i+1;j<count;j++){const d=points[i].p.distanceTo(points[j].p);if(d<1.08)nearest.push({j,d})}
+   for(let j=0;j<count;j++){if(i===j)continue;const d=points[i].p.distanceTo(points[j].p);nearest.push({j,d})}
    nearest.sort((a,b)=>a.d-b.d);
-   nearest.slice(0,5).forEach(({j})=>{const a=points[i].p,b=points[j].p;edgeData.push(a.x,a.y,a.z,b.x,b.y,b.z);pairs.push([a,b])});
+   nearest.slice(0,2).forEach(({j})=>{
+    const key=i<j?i+":"+j:j+":"+i;if(connected.has(key))return;connected.add(key);
+    const a=points[i].p,b=points[j].p;edgeData.push(a.x,a.y,a.z,b.x,b.y,b.z);pairs.push([a,b]);
+   });
   }
   const edgeGeo=new THREE.BufferGeometry();edgeGeo.setAttribute("position",new THREE.Float32BufferAttribute(edgeData,3));
-  const edgeMat=new THREE.LineBasicMaterial({color:0xb88768,transparent:true,opacity:.38});
+  const edgeMat=new THREE.LineBasicMaterial({color:0xb88768,transparent:true,opacity:small?.72:.55});
   const edges=new THREE.LineSegments(edgeGeo,edgeMat);orb.add(edges);
-  const innerCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,2),new THREE.MeshPhysicalMaterial({color:0x9a745e,emissive:0x563b34,emissiveIntensity:.34,metalness:.7,roughness:.27,wireframe:true,transparent:true,opacity:.48}));
+  const innerCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.48,1),new THREE.MeshPhysicalMaterial({color:0x9a745e,emissive:0x563b34,emissiveIntensity:.24,metalness:.45,roughness:.42,transparent:true,opacity:.7}));
   orb.add(innerCore);
   const signalGeo=new THREE.SphereGeometry(1,8,6),signalMat=new THREE.MeshBasicMaterial({color:0xf1d8b6});
   const signals=[];
