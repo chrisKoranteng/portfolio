@@ -317,3 +317,6 @@ html[data-theme=dark] .site-loader{background:#09162b;color:#e7edf7}
 html[data-theme=dark] .journey-section{background:linear-gradient(135deg,#10213c,#0c1a31 65%,#141d39)}
 html[data-theme=dark] .journey-panel{background:rgba(15,31,55,.7);border-color:var(--line)}
 @media(max-width:760px){.journey-grid{grid-template-columns:1fr}.journey-panel{padding:21px}}
+
+/* Keep the section eyebrow labels while removing the large section titles. */
+.display-title,.contact-inner h2{display:none}
