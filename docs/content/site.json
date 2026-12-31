@@ -39,6 +39,25 @@
       "featured": true
     },
     {
+      "id": "upcode-transformer",
+      "category": "DEEP LEARNING",
+      "status": "Ongoing",
+      "title": "Upcode Transformer",
+      "description": "An ongoing project to build and train a transformer-based language model, exploring the architecture and learning process behind modern language models.",
+      "challenge": "Turn the theory behind attention and transformer architectures into a working language-model implementation.",
+      "approach": "Developing the model and its data pipeline in Python with PyTorch, using Google Colab as the training environment.",
+      "result": "Work in progress. The project is being developed iteratively, with implementation and training experiments still underway.",
+      "tags": [
+        "Python",
+        "PyTorch",
+        "Transformers",
+        "Attention",
+        "Google Colab"
+      ],
+      "links": [],
+      "featured": true
+    },
+    {
       "id": "telco-churn",
       "category": "MACHINE LEARNING",
       "status": "Notebook project",
